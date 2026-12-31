@@ -124,6 +124,96 @@ export function deepStretch(): Clip {
   }
 }
 
+/** Stand up and turn gently toward the direction of an upcoming stroll. */
+export function strollLook(ms = 460): Clip {
+  const dur = Math.max(200, Math.round(ms)), mid = Math.round(dur * .48)
+  return {
+    ms: dur,
+    pose: [[0, 'sit'], [mid, 'walk'], [dur, 'walk']],
+    turn: [[0, 8], [dur, 34]],
+    lead: [[0, 0], [dur, -4]],
+    face: [[0, 'alert'], [dur, 'open']],
+    ear: [[0, 12], [dur, 18]],
+    head: [[0, 0, 0], [dur, 0, .6, .8]],
+    tail: [[0, 2], [dur, 6]],
+  }
+}
+
+/**
+ * Unhurried, elegant four-beat lateral walk in true cat sequence: right hind → right fore → left hind → left fore.
+ * Each paw spends ~64% of the cycle on the ground and 36% in a smooth forward arc, so it walks rather than trots.
+ * `startTurn` / `endTurn` are signed relative to `side` so successive steps chain without yaw jumps.
+ */
+export function strollWalk(ms: number, startTurn = 34, endTurn = 48): Clip {
+  const dur = Math.max(400, Math.round(ms)), T = 1280, SW = .36, n = Math.max(24, Math.ceil(dur / 45))
+  const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+  const env = (t: number) => smooth(0, 300, t) * smooth(0, 320, dur - t)
+  const leg = (offset: number, liftH: number, reach: number): NonNullable<Clip['paw']> => {
+    const out: NonNullable<Clip['paw']> = []
+    for (let i = 0; i <= n; i++) {
+      const t = Math.round(dur * i / n), u = (((t / T - offset) % 1) + 1) % 1, e = env(t)
+      let fwd: number, lift: number
+      if (u < SW) {
+        const v = u / SW
+        fwd = reach * (2 * smooth(0, 1, v) - 1)
+        lift = liftH * Math.pow(Math.sin(Math.PI * v), 1.1)
+      } else {
+        const w = (u - SW) / (1 - SW)
+        fwd = reach * (1 - 2 * w)
+        lift = 0
+      }
+      out.push([t, 0, -lift * e, 0, 0, fwd * e])
+    }
+    return out
+  }
+  const back: NonNullable<Clip['back']> = [], head: NonNullable<Clip['head']> = [], tail: NonNullable<Clip['tail']> = []
+  for (let i = 0; i <= n; i++) {
+    const t = Math.round(dur * i / n), e = env(t), ph = t / T * Math.PI * 2
+    back.push([t, 0, 0, 0, 1 + .007 * Math.sin(ph * 2) * e, 1 + .005 * Math.sin(ph * 2) * e])
+    head.push([t, 0, .45 * Math.sin(ph * 2) * e, .4 * Math.sin(ph) * e, 0])
+    tail.push([t, 5.5 * Math.sin(ph + .6) * e])
+  }
+  const t1 = Math.min(420, Math.round(dur * .26)), t2 = Math.max(t1 + 1, dur - Math.min(380, Math.round(dur * .2)))
+  return {
+    ms: dur,
+    pose: [[0, 'walk'], [dur, 'walk']],
+    turn: [[0, startTurn], [t1, 54], [t2, 54], [dur, endTurn]],
+    lead: [[0, -4], [t1, -14], [t2, -14], [dur, -4]],
+    face: [[0, 'open'], [dur, 'open']],
+    paw: leg(.25, 8.4, 5.8), otherPaw: leg(.75, 8.4, 5.8), foot: leg(0, 7.4, 5.4), otherFoot: leg(.5, 7.4, 5.4),
+    back, head, tail,
+    ear: [[0, 12], [t1, 16], [t2, 16], [dur, 12]],
+  }
+}
+
+/** Standing calmly on four legs, turning a little toward the mouse to sniff and look curiously. */
+export function strollPause(ms = 1600): Clip {
+  const dur = Math.max(300, Math.round(ms)), a = Math.round(dur * .28), b = Math.round(dur * .6), c1 = Math.round(dur * .5), f1 = Math.round(dur * .35)
+  return {
+    ms: dur,
+    pose: [[0, 'walk'], [dur, 'walk']],
+    turn: [[0, 46], [dur, 34]],
+    lead: [[0, -4], [dur, 0]],
+    face: [[0, 'open'], [f1, 'alert'], [dur, 'soft']],
+    head: [[0, 0, 1], [a, .8, 2.4, 1.5, 2], [b, -.4, 1.4, -1.2, -1.5], [dur, 0, .8]],
+    ear: [[0, 14], [c1, 22], [dur, 16]],
+    tail: [[0, 5], [c1, 9], [dur, 5]],
+  }
+}
+
+/** Soft final settle from four-legged stand back onto haunches facing forward at home. */
+export function strollSettle(ms = 560, fromTurn = 20): Clip {
+  const dur = Math.max(200, Math.round(ms))
+  return {
+    ms: dur,
+    pose: [[0, 'walk'], [Math.round(dur * .62), 'sit'], [dur, 'sit']],
+    turn: [[0, fromTurn], [dur, 4]],
+    lead: [[0, -4], [dur, 0]],
+    face: [[0, 'soft'], [dur, 'open']],
+    tail: [[0, 6], [dur, 0]],
+  }
+}
+
 /** Relaxed walk back to its own perch. */
 export function walkHome(): Clip {
   return {

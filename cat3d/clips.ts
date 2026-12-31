@@ -24,7 +24,7 @@ export type Clip = {
   /** x outwards, y down, last value reaches forward. Front paws only. */
   paw?: Beat[]; otherPaw?: Beat[]
   /** A hind paw, in the same terms. `scratch` sets it going wherever it is by then. */
-  foot?: Beat[]; scratch?: Wave
+  foot?: Beat[]; otherFoot?: Beat[]; scratch?: Wave
   pads?: [number, number][]; otherPads?: [number, number][]
   tail?: Angle[]; curl?: Angle[]
   /** 0 lets the tail hang, 1 holds it up. */

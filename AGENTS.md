@@ -55,3 +55,18 @@
 - 纯函数在 `pupil.ts`：`daylightFactor(hour)`（6:00–8:30 渐亮、17:30–20:00 渐暗，`getHours()` 与测试时钟兼容）和 `colorpointPupil(l, moodW, moodH)`（白天 2.0×2.35，晚上 5.2×5.6，配眼球孔径约 8.23 留出约 2.7–3 单位宽的柔和蓝环，避免 85%+ 纯黑填满导致恐怖谷）。
 - `stage.ts` `pointLook`（`next === feline && profile.pattern === 'point'`）下 `uLid` 取 `[wide*1.16, upper*1.055, lower*1.055, open]`（睁眼接近正圆），`uIris` 用 `colorpointPupil` 且在暗光下阻尼 `gaze` 偏移让蓝环居中对称；`pupilLight` 平滑趋近目标，非重点色分支保持原公式。`gl.ts` 仅 `uPattern==5` 减小 `TILT` 外倾角到约 4.3°，并在 `eyes()` 中对 `uPattern==5` 加内圈虹膜提亮（`innerGlow`）、外圈虹膜压深（`outerRing`）和上下双角膜高光（`(-2.6,3.3)` r=1.45 与 `(2.8,-2.5)` r=0.78，画在瞳孔之后）——`uGloss` 对钢蓝眼原为 0 无高光，夜瞳必须带高光才不显空洞。
 - 每 20 秒 `pupilTick` 定时器触发重算（纳入 `timers.pupil`，`halt()` 自动清理）；23 点后仍保留上游 `late()` 困倦闭眼逻辑。单测 `tests/pupil.test.mjs` 已接入 `npm test`。
+
+## 0.5.1 优雅踱步（Stroll）与四足步态
+- **安全位置机制（绝不重蹈 0.4.x 位置闪跳）**：踱步只发 `{type:'cindy:pet-position', left, lift: 0}`（无 `settled`），宿主 `composerPetSurface` 的 `move()` 即使非 settled 也会更新自己的 `ratio`；同时 `pet.tsx` `moveTo` 内同步调用 `perch.layout(x, maxLeft, 0)` 使 `perch.current` 跟随（`restoreDue=false` 时不触发 restore）。最终**走回精确 `originLeft`**，后端 `/kv` 的 `perch`（`saved.at`）完全不变。
+- **守卫**：`pet.tsx` `moveTo` 在 `!active || !origin || carry.busy() || data-carry || reduced` 时直接拒绝发送；触摸/拖拽/cancel 走原有 `hunt.interrupt('touch')` 立即清空 `running` 与 `currentFrame`，中断后不再发任何位置。
+- **步态网格支持**：`clips.ts` 新增可选 `otherFoot?: Beat[]`（原有片段不写此字段 -> 后腿第二只脚不驱动 -> 零回归）；`stage.ts` 在 `gestures` 与 `nextChange` 接上 `c.otherFoot`（第二条 tuple 的 `hind` 本来就是另一只后腿 `O.footL/R`）。
+- **专用 `walk` 姿势**：`rig.ts` `poses.walk`（躯干 `y≈31–32` 抬高让圆滚肚皮离地、四肢清晰露出；尾巴低垂向后 `z=-25..-75` 舒展，不翘高过头顶）；`dog.ts` 用 `get walk() { return this.stand }` 满足 `Record<PoseName,...>`。注意 `strollWalk` 截取用 `pose` 过渡后要跑够 ~1.5s 弹簧稳定再评判姿态。
+- **时间线**：`startStroll` 四步 `[strollLook(460), strollWalk(walkMs), strollPause(1600), strollWalk(backMs)]`（每步 `dur === clip.ms` 严格相等），位移曲线用五次方 `smootherstep`（起停速度加速度均为零，非常柔和），`pace=30px/s`。自动概率 `autoStrollChance` 默认 `0.32`（鼠标距离 55–420px 且在边界内至少能走 22px 时）。
+- 测试：`tests/hunt.test.mjs`（方向/往返原点/平滑度/打断/边界单测）+ `tests/strollE2e.mjs`（真实 `pet.html` 模拟宿主 ratio/RAF/2.5s 轮询/layout 注入/触摸打断），均已接入 `npm test`。
+
+## 0.5.1 围脖三角巾化与步态重做补充
+- **三角巾围脖（`neckRuff` 开放弧面，非 360° 闭环）**：用户明确「像三角巾、胸前一个小三角，不是纯一圈毛」，参考图为下巴下铺开、两腮下宽、胸前收小毛尖的奶白长毛片。实现要点：
+  - 参数域为**倒三角布面**：列参数 `j` 在截面高度比例 `u`（上缘 0 → 下尖 1）下，绕颈方位 `a = (2*j/COLS-1) * span(u)`，`span(u)` 从 `A_TOP≈2.12`（±121°）随 `u^0.86` 收窄到 `A_TIP=.2`，因此下尖自然汇聚于胸前正中，且**只扫前半圈弧形**（下尖两侧收拢到胸前），后颈 `z < -1.5` **零围脖顶点**（`tests/ruff.test.mjs` 有硬断言）。
+  - **必须避开两大几何坑**：① 上缘不能埋进大圆头下巴里（下巴底在模型 y≈25.5，上缘要贴在下巴下缘 `hTop` 附近让满宽度立即可见）；② 身体管身在胸高处很鼓，下尖若贴胸壁内收会被圆胸吞掉，要让下尖向胸前披出（`rBot = surfR + tipOut`）并用高斯加权局部平均采样管身表面 `surfR`（**禁止用最大值膨胀采样**，否则下巴/肩宽会污染侧向半径）。
+  - 着色（`gl.ts` `uPattern==5 && vDetail∈(4.5,5.5)`）：平涂二值光照下小法线起伏不可见，颜色用中心奶油色 `mix(uPal[0],uPal[1],.78)` 加**四周 `smoothstep` 羽化融进身体色**（无硬白块边、无黑圈描边），叠加低幅细毛丝纹；UV 的 `vUv.x` 传**真实方位角弧度 `sMid.a`**（不要传 `j/COLS`，否则下尖汇聚处高频条纹压成扇形摩尔折纹），归一化横向坐标传在 `vUv.z` 供羽化用。
+- **优雅慢走姿态（`walk` + `strollWalk`）**：`poses.walk` 直接用官方 `stand` 的圆润躯干四肢比例（**不要自创拉长 hip/chest 或把后爪 z 写成接近 0**，否则会变成撅屁股腊肠或 O 型腿藏肚下），尾巴改为自然后拖微垂再轻勾弧。步态为真猫**横向四拍序列 lateral walk**（右后 `foot` → 右前 `paw` → 左后 `otherFoot` → 左前 `otherPaw`，相位偏移 `.25/.75/0/.5` 是因为 `u = (t/T - offset)%1` 时 `offset` 是抬腿起点时刻），触地支撑相比例 `1 - SW = 0.64`。位移用梯形速度积分 `paceCurve`（中段匀速）替代 smootherstep（中段过快导致滑步），走段设 `Step.followPointer = false` 避免 `aimAtPointer` 走路中途强行扭头。收尾第 5 步 `strollSettle` 从容坐回原落点再交还控制。

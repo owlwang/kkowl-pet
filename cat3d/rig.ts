@@ -102,6 +102,10 @@ export const poses = {
   leap: pose({ hip: [23,-16,14.4], mid: [26,-6,15], chest: [29,4.5,14], neck: [35,8.5,12], head: [44,11.5],
     shoulder: [7.6,23,9.5,6.6], paw: [8,11,23], joint: [9,18,-11,10], knee: [13,14,0.5,8], foot: [12.5,10.5,2],
     tail: [[0,24,-26],[2,29,-34],[5,34,-42],[8,39,-50],[10,45,-57],[11,51,-63],[10,56,-68],[8,60,-72]] }),
+  // Unhurried four-legged walk: same round plush body as official stand, with a soft streaming tail (gentle dip, curled tip).
+  walk: pose({ hip: [29,-17,12.6], mid: [31.5,-5,12.4], chest: [29,8,12.2], neck: [38,15,9.8], head: [49,19],
+    shoulder: [7,25,9,6.6], paw: [7,2.6,12], joint: [7.4,25,-17,8.8], knee: [8.6,14,-14,6.2], foot: [7.6,2.6,-18],
+    tail: [[3,27,-24],[6,25,-31],[9,21,-38],[11,17,-45],[12,15,-51],[12,16,-57],[11,20,-62],[9,24,-65]] }),
   // Belly to the wall. With the body turned, this one is seen from behind.
   grip: pose({ hip: [2,-2,13.4], mid: [17,-3,12.4], chest: [32,0,12.2], neck: [42,3,10.4], head: [51,4],
     shoulder: [9.5,38,4,6.6], paw: [15,70,13], joint: [8.6,1,-1,9.6], knee: [16,-3,6,7.2], foot: [13.5,-14.5,13],
@@ -226,8 +230,9 @@ function facing(yaw: number) {
 }
 const xyz = (c: ArrayLike<number>, i = 0): V3 => [c[i], c[i + 1], c[i + 2]]
 
-// Longhair colorpoint neck ruff: plush 3D collar around neck; outline between ruff and body is suppressed in shader.
-const RUFF_K = .25, RUFF_RK = 1.15, RUFF_RW = 7.0, RUFF_RH = 6.4, RUFF_LOCK = 1.1, RUFF_FUR = .5, RUFF_VERT = .55, RUFF_FLARE = 1.8
+// Longhair colorpoint bandana ruff: triangular chest bib draping to a soft point in front,
+// tapering along the neck sides and nearly vanishing into the nape fur (never a full collar ring).
+const RUFF_K = .28, RUFF_VERT = .62
 
 export function createRig(animal: Animal) {
   const mesh = new Float32Array(MAX_VERTS * STRIDE)
@@ -276,35 +281,85 @@ export function createRig(animal: Animal) {
   }
 
   /**
-   * Plush longhair neck ruff: soft fur-lock torus-puff around neck. FUR material with detail=5 marker;
-   * shader tags both ruff and ruff-body with data.b=0.5 so no contour seam is drawn between them.
+   * Plush longhair bandana bib: drapes from under the chin over the front of the chest into a small
+   * soft triangular point, wrapping the lower cheeks and narrowing up along both neck sides, while the
+   * nape band stays thin enough to melt into the neck fur (never a uniform collar ring).
+   * Every cross-section is placed relative to the actual body-tube surface radius at that (azimuth, height),
+   * so the bib never sinks inside the round chest in any pose. FUR m=0, detail=5 marker (shader tags it with
+   * body detail=6 via data.b=0.5 so no contour seam is drawn between bib and body).
    */
   function neckRuff(chest: number[], neck: number[], yaw: number) {
     const centre = mix(xyz(chest), xyz(neck), RUFF_K), rawAxis = unit(add(xyz(neck), xyz(chest), -1)), axis = unit(mix(rawAxis, [0, 1, 0], RUFF_VERT))
     const f0 = facing(yaw)(0, 0, 1), fore = unit(add(f0, axis, -dot(f0, axis))), left = cross(axis, fore)
-    const wide = chest[3] * (1 - RUFF_K) + neck[3] * RUFF_K, RINGS = 24, COLS = 56
-    const pts: V3[] = []
-    for (let i = 0; i <= RINGS; i++) {
-      const t = (i % RINGS) / RINGS * Math.PI * 2, ct = Math.cos(t), st = Math.sin(t), outMask = Math.max(0, ct)
-      for (let j = 0; j <= COLS; j++) {
-        const a = (j % COLS) / COLS * Math.PI * 2
-        const rad = add(scale(left, Math.sin(a)), scale(fore, Math.cos(a)))
-        const lock = RUFF_LOCK * (0.8 * Math.sin(a * 8 + .3) + 0.55 * Math.sin(a * 13 + 1.4) + 0.3 * Math.sin(a * 21 + 2.2))
-        const fur = RUFF_FUR * (0.5 * Math.sin(a * 25 + t * 3) + 0.35 * Math.sin(a * 33 - t * 5)) * (0.35 + 0.65 * outMask)
-        const r = wide * RUFF_RK + RUFF_RW * ct + outMask * lock + fur + Math.max(0, -st) * RUFF_FLARE
-        const h = RUFF_RH * st + Math.max(0, st) * lock * .35 + fur * .3
-        pts.push(add(add(centre, scale(rad, r)), scale(axis, h)))
+    const RINGS = 24, COLS = 64, BA = 72, BH = 56, H_MIN = -32, H_MAX = 20
+    // Gaussian-weighted smooth surface radius of the body tube just emitted by hose(...) (local average, never max-inflated).
+    const accR = new Float64Array(BA * BH), accW = new Float64Array(BA * BH)
+    for (let v = 0; v < verts; v++) {
+      const o = v * STRIDE, px = mesh[o]! - centre[0], py = mesh[o + 1]! - centre[1], pz = mesh[o + 2]! - centre[2]
+      const hh = px * axis[0] + py * axis[1] + pz * axis[2]
+      if (hh < H_MIN - 3 || hh > H_MAX + 3) continue
+      const hx = px - axis[0] * hh, hy = py - axis[1] * hh, hz = pz - axis[2] * hh
+      const rho = Math.hypot(hx, hy, hz)
+      const ang = Math.atan2(hx * left[0] + hy * left[1] + hz * left[2], hx * fore[0] + hy * fore[1] + hz * fore[2])
+      const fa = ((ang + Math.PI) / (2 * Math.PI)) * BA, fb = ((hh - H_MIN) / (H_MAX - H_MIN)) * BH
+      const ia = Math.floor(fa), ib = Math.floor(fb)
+      for (let da = -2; da <= 2; da++) for (let db = -2; db <= 2; db++) {
+        const aa = ((ia + da) % BA + BA) % BA, bb = ib + db
+        if (bb < 0 || bb >= BH) continue
+        const ca = ia + da + .5, cb = bb + .5, wa = Math.exp(-Math.pow((ca - fa) / 1.15, 2)), wb = Math.exp(-Math.pow((cb - fb) / 1.15, 2)), w = wa * wb
+        if (w < .02) continue
+        const k = aa * BH + bb
+        accR[k]! += rho * w; accW[k]! += w
       }
     }
-    const idx = (i: number, j: number) => (((i % RINGS) + RINGS) % RINGS) * (COLS + 1) + (((j % COLS) + COLS) % COLS)
+    const surfR = (a: number, hh: number) => {
+      const ang = Math.atan2(Math.sin(a), Math.cos(a))
+      const fa = ((ang + Math.PI) / (2 * Math.PI)) * BA - .5, fb = Math.max(0, Math.min(BH - 1.001, ((hh - H_MIN) / (H_MAX - H_MIN)) * BH - .5))
+      const ia = Math.floor(fa), ib = Math.floor(fb), ta = fa - ia, tb = fb - ib
+      const val = (i0: number, i1: number) => { const k = (((i0 % BA) + BA) % BA) * BH + i1; return accW[k]! > 1e-4 ? accR[k]! / accW[k]! : 13 }
+      const v00 = val(ia, ib), v10 = val(ia + 1, ib), v01 = val(ia, ib + 1), v11 = val(ia + 1, ib + 1)
+      return (v00 * (1 - ta) + v10 * ta) * (1 - tb) + (v01 * (1 - ta) + v11 * ta) * tb
+    }
+    // True triangular bandana surface: wide top rim under the cheeks (±102°) converging down
+    // to a small soft point on the front chest (~10° half-span). Zero vertices around the nape.
+    const A_TOP = 2.12, A_TIP = .2 // upper rim reaches under the outer cheeks, converges to a small chest point
+    const smoothstep = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t) }
+    const secAt = (jFrac: number, u: number) => {
+      const span = A_TOP * Math.pow(1 - u, .86) + A_TIP * u
+      const a = (jFrac * 2 - 1) * span
+      const tri = Math.max(0, 1 - Math.abs(jFrac * 2 - 1))
+      const endFade = smoothstep(jFrac / .08) * smoothstep((1 - jFrac) / .08)
+      // hTop sits right under the chin's lower edge so the full wide rim is visible immediately, never swallowed by the skull.
+      const hTop = .8, hTip = -13.6
+      const h = hTop + (hTip - hTop) * Math.pow(u, 1.05)
+      const rTop = surfR(a, hTop) + .9
+      const tipOut = 5.4 * (.65 + .35 * tri)
+      const rBot = surfR(a, hTip) + tipOut
+      const billow = (2.2 + 2.0 * tri) * Math.sin(Math.PI * u) * endFade
+      const rLine = rTop + (rBot - rTop) * u + billow
+      const thick = (1.6 + .6 * tri) * (.55 + .45 * Math.sin(Math.PI * u)) * (.35 + .65 * endFade)
+      return { a, h, rLine, thick, u, endFade, tri }
+    }
+    const evalPt = (i: number, jj: number) => {
+      const phi = i / RINGS * Math.PI * 2, sn = Math.sin(phi), cs = Math.cos(phi), u = (1 - sn) * .5
+      const s = secAt(jj / COLS, u)
+      const r = s.rLine + s.thick * cs
+      const rad = add(scale(left, Math.sin(s.a)), scale(fore, Math.cos(s.a)))
+      // Fine fur-lock tufts along the lower edge of the triangle, small enough to stay fluffy not spiky.
+      const lock = (0.55 * Math.sin(s.a * 14 + .4) + 0.35 * Math.sin(s.a * 23 + 1.6)) * u * u * s.endFade
+      const rr = r + Math.max(0, cs) * lock * .45
+      const hOut = s.h - Math.max(0, -sn) * Math.max(0, lock) * .3
+      return { p: add(add(centre, scale(rad, rr)), scale(axis, hOut)), u }
+    }
     for (let i = 0; i <= RINGS; i++) for (let j = 0; j <= COLS; j++) {
-      const p = pts[i * (COLS + 1) + j]
-      const du = add(pts[idx(i, j + 1)], pts[idx(i, j - 1)], -1), dv = add(pts[idx(i + 1, j)], pts[idx(i - 1, j)], -1)
+      const cur = evalPt(i, j), p = cur.p, u = cur.u
+      const du = add(evalPt(i, j + 1).p, evalPt(i, j - 1).p, -1), dv = add(evalPt(i + 1, j).p, evalPt(i - 1, j).p, -1)
       let n = unit(cross(du, dv))
-      const a = (j % COLS) / COLS * Math.PI * 2, rad = add(scale(left, Math.sin(a)), scale(fore, Math.cos(a)))
-      const cLocal = add(centre, scale(rad, wide * RUFF_RK))
+      const sMid = secAt(j / COLS, u)
+      const rad = add(scale(left, Math.sin(sMid.a)), scale(fore, Math.cos(sMid.a)))
+      const cLocal = add(add(centre, scale(rad, sMid.rLine)), scale(axis, sMid.h))
       if (dot(n, add(p, cLocal, -1)) < 0) n = scale(n, -1)
-      vertex(p[0], p[1], p[2], n[0], n[1], n[2], (j % COLS) / COLS, i / RINGS, 0, FUR, 5)
+      vertex(p[0], p[1], p[2], n[0], n[1], n[2], sMid.a, u, j / COLS, FUR, 5)
     }
     grids.push([RINGS + 1, COLS + 1])
   }

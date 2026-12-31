@@ -60,7 +60,7 @@ function current<T>(steps: [number, T][] | undefined, t: number) { return steps?
 function nextChange(c: Clip, e: number) {
   let next = c.ms
   const edge = (ms: number) => { if (ms > e && ms < next) next = ms }
-  for (const beats of [c.head, c.back, c.ear, c.otherEar, c.paw, c.otherPaw, c.foot, c.pads, c.otherPads, c.tail, c.curl, c.raise, c.eyes, c.worry] as (Beats | undefined)[]) {
+  for (const beats of [c.head, c.back, c.ear, c.otherEar, c.paw, c.otherPaw, c.foot, c.otherFoot, c.pads, c.otherPads, c.tail, c.curl, c.raise, c.eyes, c.worry] as (Beats | undefined)[]) {
     const [from, to] = beats ? around(beats, e) : []
     if (!to) continue
     if (to.some((v, k) => k && (v ?? 0) !== (from?.[k] ?? (beats === c.back && k > 3 ? 1 : 0)))) return 0
@@ -359,7 +359,7 @@ export function createStage(el: HTMLElement, animal = feline) {
       add[O.bx] += at(c.back,e,1)*m; add[O.broll] -= at(c.back,e,3)*m; add[O.bw] += at(c.back,e,4,1)-1; add[O.bh] += at(c.back,e,5,1)-1
       add[O.tail] += at(c.tail,e,1)*m; add[O.curl] += at(c.curl,e,1); add[O.raise] += at(c.raise,e,1)
       add[O.ex] += at(c.eyes,e,1)*m; add[O.ey] += at(c.eyes,e,2); add[O.worry] += at(c.worry,e,1)
-      for (const [dir, ear, paw, pads, foot] of [[m, c.ear, c.paw, c.pads, c.foot], [-m, c.otherEar, c.otherPaw, c.otherPads, undefined]] as const) {
+      for (const [dir, ear, paw, pads, foot] of [[m, c.ear, c.paw, c.pads, c.foot], [-m, c.otherEar, c.otherPaw, c.otherPads, c.otherFoot]] as const) {
         const [lobe, hand, pad, hind] = dir < 0 ? [O.earL, O.pawL, O.padL, O.footL] : [O.earR, O.pawR, O.padR, O.footR], up = -at(paw,e,2), [far, high] = p.reach ?? [1, 1]
         add[lobe] += at(ear,e,1); add[lobe+1] += at(ear,e,2)
         add[hand] += at(paw,e,1)*dir*far; add[hand+1] += up*high; add[hand+2] += at(paw,e,5) + Math.max(0,up)*.16

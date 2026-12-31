@@ -115,6 +115,15 @@ const hunt = createHunt({
   },
   playClip(clip, side) { player.custom(clip, side) },
   hopScale: () => Math.min(1.4, 1.55 / (sizeScale() * sizeScale())),
+  surface: () => ({ left, minLeft: 0, maxLeft }),
+  moveTo(nextLeft) {
+    // Never fight the host or user's hand; only post non-settled positions so saved perch stays untouched.
+    if (!active || !origin || carry.busy() || body.hasAttribute('data-carry') || reduced || reducedMotion.matches) return
+    const x = Math.max(0, Math.min(maxLeft, nextLeft))
+    left = x
+    perch.layout(x, maxLeft, 0)
+    window.parent.postMessage({ type: 'cindy:pet-position', left: x, lift: 0 }, origin)
+  },
   playReaction(name, side) { player.playAs(name, side) },
   stopMotion() { player.customStop() },
 })
@@ -416,6 +425,10 @@ window.addEventListener('message', message => {
       if (event.id === 'hunt-now') {
         if (body.hasAttribute('data-napping')) player.wake()
         if (hunt.manual()) ensureHuntLoop()
+      }
+      if (event.id === 'stroll-now') {
+        if (body.hasAttribute('data-napping')) player.wake()
+        if (hunt.stroll()) ensureHuntLoop()
       }
       if (event.id === 'wardrobe') void host.open().catch(() => {
         if (active) label.textContent = copyFor(locale).openSettings
