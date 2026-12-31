@@ -2,14 +2,14 @@
   "schemaVersion": 3,
   "id": "kkowl-pet",
   "name": "kkowl pet",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "icon": "assets/icon.png",
   "minCindyVersion": "0.1.184",
   "description": "Keep a blue-eyed colorpoint cat beside your chat composer, with customizable coat, eyes, collar and name.",
   "entry": "main.js",
   "settingsHtml": "settings.html",
   "whenToUse": "When the user wants a blue-eyed colorpoint cat (shared look of colorpoint ragdoll, Siamese and pointed Siberian / Neva cats) as a chat pet, or wants to customize its fur, pattern, eyes, collar or name.",
-  "releaseNotes": "改名为 kkowl pet 并启用蓝眼重点色猫专属图标；修复右键扑一下/伸懒腰被旧小动作打断、换宠物后动作串台，以及非默认尺寸拎起偏移的问题。",
+  "releaseNotes": "扑鼠标腾空跳得更高：新增后腿收起的团身腾空姿势并提高整体离地高度，大尺寸下自动收敛腾空幅度避免耳朵顶画布；保留动作防打断、换宠物停止捕猎和拎起零偏移修复。",
   "mcpApps": {
     "ui": {
       "resources": [

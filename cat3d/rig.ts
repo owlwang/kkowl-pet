@@ -98,6 +98,10 @@ export const poses = {
   fall: pose({ hip: [19,-14,13], mid: [27,-5,12.4], chest: [27.5,6,12.2], neck: [36,11,10], head: [46.5,14],
     shoulder: [9,23,8,6.4], paw: [12.5,-1,17], joint: [8.6,17,-13,9.4], knee: [13,8,-9,7], foot: [13.4,-4,-9],
     tail: [[0,23,-26],[-1,28,-33],[-2,35,-39],[-2,43,-42],[-1,51,-43],[1,59,-41],[3,65,-37],[4,69,-32]] }),
+  // Mid-air pounce: hind legs gathered under the body, forepaws reaching ahead, back stretched.
+  leap: pose({ hip: [23,-16,14.4], mid: [26,-6,15], chest: [29,4.5,14], neck: [35,8.5,12], head: [44,11.5],
+    shoulder: [7.6,23,9.5,6.6], paw: [8,11,23], joint: [9,18,-11,10], knee: [13,14,0.5,8], foot: [12.5,10.5,2],
+    tail: [[0,24,-26],[2,29,-34],[5,34,-42],[8,39,-50],[10,45,-57],[11,51,-63],[10,56,-68],[8,60,-72]] }),
   // Belly to the wall. With the body turned, this one is seen from behind.
   grip: pose({ hip: [2,-2,13.4], mid: [17,-3,12.4], chest: [32,0,12.2], neck: [42,3,10.4], head: [51,4],
     shoulder: [9.5,38,4,6.6], paw: [15,70,13], joint: [8.6,1,-1,9.6], knee: [16,-3,6,7.2], foot: [13.5,-14.5,13],

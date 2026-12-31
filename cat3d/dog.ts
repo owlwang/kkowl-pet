@@ -160,8 +160,9 @@ function dog(ear: Ear, tail: Tail, hair: Animal['skull']): Animal {
       // Flies with everything stretched out.
       fall: pose({ hip: [21,-15,13], mid: [27,-5,13], chest: [28.5,6,13.4], neck: [38,10,12.8], head: [51,14],
         shoulder: [8.4,23,9,6.4], paw: [14.4,8,23], joint: [9,17,-15,9.6], knee: [13.4,9,-20,7], foot: [15,2,-27], tail: behind(tail.guide, 21,-15) }),
-      // Dogs do not climb. Only for a cat that turns into one halfway down.
-      get grip() { return this.fall } },
+      // Dogs do not climb or hunt on their own. Only for a cat that turns into one halfway down.
+      get grip() { return this.fall },
+      get leap() { return this.fall } },
   }
 }
 const grown = new Map<string, Animal>()

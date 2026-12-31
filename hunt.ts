@@ -16,6 +16,8 @@ export type HuntDeps = {
   lastOffsetX(): number | null
   /** Feed the live pointer position to the 3D stage so head and body turn toward the mouse. */
   aimAtPointer(): void
+  /** Optional size-aware scale for pounce hop height so big cats do not clip the canvas top. */
+  hopScale?(): number
   playClip(clip: Clip, side: number): void
   playReaction(name: Reaction, side: number): void
   stopMotion(): void
@@ -103,7 +105,7 @@ export function createHunt(deps: HuntDeps, options: {
         const off = offsetNow()
         lastOffset = off
         dir = off >= 0 ? 1 : -1
-        deps.playClip(pounceFly(), dir)
+        deps.playClip(pounceFly(deps.hopScale?.() ?? 1), dir)
         return { dur: 560 }
       },
       // 4. Land and see if prey is still under our paws (offset < 82px from where we sit).

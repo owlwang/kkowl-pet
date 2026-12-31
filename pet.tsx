@@ -114,6 +114,7 @@ const hunt = createHunt({
     player.aimPointer((canvasX - body.offsetLeft) / k, (lastPointerCanvasY - body.offsetTop) / k)
   },
   playClip(clip, side) { player.custom(clip, side) },
+  hopScale: () => Math.min(1.4, 1.55 / (sizeScale() * sizeScale())),
   playReaction(name, side) { player.playAs(name, side) },
   stopMotion() { player.customStop() },
 })
