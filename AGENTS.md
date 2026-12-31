@@ -70,3 +70,7 @@
   - **必须避开两大几何坑**：① 上缘不能埋进大圆头下巴里（下巴底在模型 y≈25.5，上缘要贴在下巴下缘 `hTop` 附近让满宽度立即可见）；② 身体管身在胸高处很鼓，下尖若贴胸壁内收会被圆胸吞掉，要让下尖向胸前披出（`rBot = surfR + tipOut`）并用高斯加权局部平均采样管身表面 `surfR`（**禁止用最大值膨胀采样**，否则下巴/肩宽会污染侧向半径）。
   - 着色（`gl.ts` `uPattern==5 && vDetail∈(4.5,5.5)`）：平涂二值光照下小法线起伏不可见，颜色用中心奶油色 `mix(uPal[0],uPal[1],.78)` 加**四周 `smoothstep` 羽化融进身体色**（无硬白块边、无黑圈描边），叠加低幅细毛丝纹；UV 的 `vUv.x` 传**真实方位角弧度 `sMid.a`**（不要传 `j/COLS`，否则下尖汇聚处高频条纹压成扇形摩尔折纹），归一化横向坐标传在 `vUv.z` 供羽化用。
 - **优雅慢走姿态（`walk` + `strollWalk`）**：`poses.walk` 直接用官方 `stand` 的圆润躯干四肢比例（**不要自创拉长 hip/chest 或把后爪 z 写成接近 0**，否则会变成撅屁股腊肠或 O 型腿藏肚下），尾巴改为自然后拖微垂再轻勾弧。步态为真猫**横向四拍序列 lateral walk**（右后 `foot` → 右前 `paw` → 左后 `otherFoot` → 左前 `otherPaw`，相位偏移 `.25/.75/0/.5` 是因为 `u = (t/T - offset)%1` 时 `offset` 是抬腿起点时刻），触地支撑相比例 `1 - SW = 0.64`。位移用梯形速度积分 `paceCurve`（中段匀速）替代 smootherstep（中段过快导致滑步），走段设 `Step.followPointer = false` 避免 `aimAtPointer` 走路中途强行扭头。收尾第 5 步 `strollSettle` 从容坐回原落点再交还控制。
+
+## 0.5.2 伊布同款云朵大围脖
+- `rig.ts` `neckRuff` 改为 360° 闭合大毛领（RINGS=24 截面 × COLS=108 周向，8 控制点闭合 Catmull-Rom 凸瓣截面，9 大圆毛瓣，顶点数 2725、整机 8830 < MAX_VERTS 10000）。`RUFF_K=.42, RUFF_VERT=.64`，上内沿藏入头颈、下内沿落在胸口毛上。
+- 着色：`uPattern==5 && detail≈5` 用 `vUv=(t, phiFrac, petal)` 调暖奶油色（`mix(uPal[0],uPal[1], lobeTone)`，瓣谷微暗、内侧羽化融身体），不要加高频半径锯齿或竖向正弦条纹（会像百褶裙/拉夫领）。围脖 `detail=5` 与身体 `detail=6` 共享 `oTag=b=0.5` 免内部黑描边。

@@ -232,7 +232,7 @@ const xyz = (c: ArrayLike<number>, i = 0): V3 => [c[i], c[i + 1], c[i + 2]]
 
 // Longhair colorpoint bandana ruff: triangular chest bib draping to a soft point in front,
 // tapering along the neck sides and nearly vanishing into the nape fur (never a full collar ring).
-const RUFF_K = .28, RUFF_VERT = .62
+const RUFF_K = .42, RUFF_VERT = .64
 
 export function createRig(animal: Animal) {
   const mesh = new Float32Array(MAX_VERTS * STRIDE)
@@ -281,17 +281,16 @@ export function createRig(animal: Animal) {
   }
 
   /**
-   * Plush longhair bandana bib: drapes from under the chin over the front of the chest into a small
-   * soft triangular point, wrapping the lower cheeks and narrowing up along both neck sides, while the
-   * nape band stays thin enough to melt into the neck fur (never a uniform collar ring).
-   * Every cross-section is placed relative to the actual body-tube surface radius at that (azimuth, height),
-   * so the bib never sinks inside the round chest in any pose. FUR m=0, detail=5 marker (shader tags it with
-   * body detail=6 via data.b=0.5 so no contour seam is drawn between bib and body).
+   * Eevee-scale plush cloud collar: a big 360-degree cream mane wrapping the whole neck under the chin,
+   * billowing past the cheeks on both sides and draping over the upper chest in 11 soft rounded lobes.
+   * Cross-section is a closed, smooth Catmull-Rom loop whose top and inner rims tuck inside the neck/skull
+   * and whose bottom rests on the chest fur, so there are no open rims. FUR m=0, detail=5 (tagged data.b=0.5
+   * like body detail=6 so collar-body seams draw no black line; head m=1 keeps its natural chin contour).
    */
   function neckRuff(chest: number[], neck: number[], yaw: number) {
     const centre = mix(xyz(chest), xyz(neck), RUFF_K), rawAxis = unit(add(xyz(neck), xyz(chest), -1)), axis = unit(mix(rawAxis, [0, 1, 0], RUFF_VERT))
     const f0 = facing(yaw)(0, 0, 1), fore = unit(add(f0, axis, -dot(f0, axis))), left = cross(axis, fore)
-    const RINGS = 24, COLS = 64, BA = 72, BH = 56, H_MIN = -32, H_MAX = 20
+    const RINGS = 24, COLS = 108, BA = 72, BH = 56, H_MIN = -34, H_MAX = 22, TAU = Math.PI * 2
     // Gaussian-weighted smooth surface radius of the body tube just emitted by hose(...) (local average, never max-inflated).
     const accR = new Float64Array(BA * BH), accW = new Float64Array(BA * BH)
     for (let v = 0; v < verts; v++) {
@@ -301,7 +300,7 @@ export function createRig(animal: Animal) {
       const hx = px - axis[0] * hh, hy = py - axis[1] * hh, hz = pz - axis[2] * hh
       const rho = Math.hypot(hx, hy, hz)
       const ang = Math.atan2(hx * left[0] + hy * left[1] + hz * left[2], hx * fore[0] + hy * fore[1] + hz * fore[2])
-      const fa = ((ang + Math.PI) / (2 * Math.PI)) * BA, fb = ((hh - H_MIN) / (H_MAX - H_MIN)) * BH
+      const fa = ((ang + Math.PI) / TAU) * BA, fb = ((hh - H_MIN) / (H_MAX - H_MIN)) * BH
       const ia = Math.floor(fa), ib = Math.floor(fb)
       for (let da = -2; da <= 2; da++) for (let db = -2; db <= 2; db++) {
         const aa = ((ia + da) % BA + BA) % BA, bb = ib + db
@@ -314,52 +313,63 @@ export function createRig(animal: Animal) {
     }
     const surfR = (a: number, hh: number) => {
       const ang = Math.atan2(Math.sin(a), Math.cos(a))
-      const fa = ((ang + Math.PI) / (2 * Math.PI)) * BA - .5, fb = Math.max(0, Math.min(BH - 1.001, ((hh - H_MIN) / (H_MAX - H_MIN)) * BH - .5))
+      const fa = ((ang + Math.PI) / TAU) * BA - .5, fb = Math.max(0, Math.min(BH - 1.001, ((hh - H_MIN) / (H_MAX - H_MIN)) * BH - .5))
       const ia = Math.floor(fa), ib = Math.floor(fb), ta = fa - ia, tb = fb - ib
       const val = (i0: number, i1: number) => { const k = (((i0 % BA) + BA) % BA) * BH + i1; return accW[k]! > 1e-4 ? accR[k]! / accW[k]! : 13 }
       const v00 = val(ia, ib), v10 = val(ia + 1, ib), v01 = val(ia, ib + 1), v11 = val(ia + 1, ib + 1)
       return (v00 * (1 - ta) + v10 * ta) * (1 - tb) + (v01 * (1 - ta) + v11 * ta) * tb
     }
-    // True triangular bandana surface: wide top rim under the cheeks (±102°) converging down
-    // to a small soft point on the front chest (~10° half-span). Zero vertices around the nape.
-    const A_TOP = 2.12, A_TIP = .2 // upper rim reaches under the outer cheeks, converges to a small chest point
-    const smoothstep = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t) }
-    const secAt = (jFrac: number, u: number) => {
-      const span = A_TOP * Math.pow(1 - u, .86) + A_TIP * u
-      const a = (jFrac * 2 - 1) * span
-      const tri = Math.max(0, 1 - Math.abs(jFrac * 2 - 1))
-      const endFade = smoothstep(jFrac / .08) * smoothstep((1 - jFrac) / .08)
-      // hTop sits right under the chin's lower edge so the full wide rim is visible immediately, never swallowed by the skull.
-      const hTop = .8, hTip = -13.6
-      const h = hTop + (hTip - hTop) * Math.pow(u, 1.05)
-      const rTop = surfR(a, hTop) + .9
-      const tipOut = 5.4 * (.65 + .35 * tri)
-      const rBot = surfR(a, hTip) + tipOut
-      const billow = (2.2 + 2.0 * tri) * Math.sin(Math.PI * u) * endFade
-      const rLine = rTop + (rBot - rTop) * u + billow
-      const thick = (1.6 + .6 * tri) * (.55 + .45 * Math.sin(Math.PI * u)) * (.35 + .65 * endFade)
-      return { a, h, rLine, thick, u, endFade, tri }
+    // 8 control points in (radial, height) for azimuth a, ordered counter-clockwise from the outermost belly.
+    const LOBES = 9
+    const ctrl = (a: number): [number, number][] => {
+      const petal = Math.pow(.5 + .5 * Math.cos(LOBES * a), 1.2), front = Math.max(0, Math.cos(a)), side = Math.abs(Math.sin(a)), back = Math.max(0, -Math.cos(a))
+      // Plump cloud-torus proportions: widest beside the lower cheeks, bottom rim lifted above the front legs.
+      const rOuter = 28.0 + 3.6 * side + 2.0 * front - .4 * back + 3.4 * petal
+      const hTop = 6.8
+      const hBot = (-8.6 - 3.0 * front - .6 * side + 1.8 * back) - 2.6 * petal
+      const hMid = -2.6 - .9 * petal
+      const rTopIn = surfR(a, hTop) - 2.8, rBotIn = surfR(a, hBot) + 1.6, rInner = surfR(a, hMid) - 4.2
+      return [
+        [rOuter, hMid],
+        [rOuter - 1.3, hMid + (hTop - hMid) * .58],
+        [(rTopIn + rOuter) * .52 + 1.0, hTop],
+        [rTopIn, hTop - 1.0],
+        [rInner, hMid - (hMid - hBot) * .35],
+        [rBotIn, hBot],
+        [rBotIn + (rOuter - rBotIn) * .56, hBot + (hMid - hBot) * .18],
+        [rOuter - .5, hBot + (hMid - hBot) * .45],
+      ]
     }
-    const evalPt = (i: number, jj: number) => {
-      const phi = i / RINGS * Math.PI * 2, sn = Math.sin(phi), cs = Math.cos(phi), u = (1 - sn) * .5
-      const s = secAt(jj / COLS, u)
-      const r = s.rLine + s.thick * cs
-      const rad = add(scale(left, Math.sin(s.a)), scale(fore, Math.cos(s.a)))
-      // Fine fur-lock tufts along the lower edge of the triangle, small enough to stay fluffy not spiky.
-      const lock = (0.55 * Math.sin(s.a * 14 + .4) + 0.35 * Math.sin(s.a * 23 + 1.6)) * u * u * s.endFade
-      const rr = r + Math.max(0, cs) * lock * .45
-      const hOut = s.h - Math.max(0, -sn) * Math.max(0, lock) * .3
-      return { p: add(add(centre, scale(rad, rr)), scale(axis, hOut)), u }
+    // Precompute the 8 control points, lobe factor and cross-section centroid once per column (called every frame).
+    const colData = Array.from({ length: COLS }, (_, jj) => {
+      const a = jj / COLS * TAU, c = ctrl(a), petal = Math.pow(.5 + .5 * Math.cos(11 * a), 1.4)
+      let mr = 0, mh = 0
+      for (const q of c) { mr += q[0]; mh += q[1] }
+      mr /= c.length; mh /= c.length
+      const rad = add(scale(left, Math.sin(a)), scale(fore, Math.cos(a)))
+      const cIn = add(add(centre, scale(rad, mr)), scale(axis, mh))
+      return { c, petal, cIn }
+    })
+    // Periodic uniform Catmull-Rom through the 8 cross-section control points.
+    const ringSec = (c: [number, number][], phi: number): [number, number] => {
+      const n = c.length, f = (phi / TAU) * n, k = Math.floor(f) % n, t = f - Math.floor(f)
+      const p0 = c[(k + n - 1) % n]!, p1 = c[k]!, p2 = c[(k + 1) % n]!, p3 = c[(k + 2) % n]!
+      const t2 = t * t, t3 = t2 * t
+      const cr = (i: 0 | 1) => .5 * ((2 * p1[i]) + (-p0[i] + p2[i]) * t + (2 * p0[i] - 5 * p1[i] + 4 * p2[i] - p3[i]) * t2 + (-p0[i] + 3 * p1[i] - 3 * p2[i] + p3[i]) * t3)
+      return [cr(0), cr(1)]
+    }
+    const pt = (i: number, j: number): V3 => {
+      const phi = (((i % RINGS) + RINGS) % RINGS) / RINGS * TAU, jj = ((j % COLS) + COLS) % COLS, a = jj / COLS * TAU, [r, h] = ringSec(colData[jj]!.c, phi)
+      const rad = add(scale(left, Math.sin(a)), scale(fore, Math.cos(a)))
+      return add(add(centre, scale(rad, r)), scale(axis, h))
     }
     for (let i = 0; i <= RINGS; i++) for (let j = 0; j <= COLS; j++) {
-      const cur = evalPt(i, j), p = cur.p, u = cur.u
-      const du = add(evalPt(i, j + 1).p, evalPt(i, j - 1).p, -1), dv = add(evalPt(i + 1, j).p, evalPt(i - 1, j).p, -1)
+      const p = pt(i, j)
+      const du = add(pt(i, j + 1), pt(i, j - 1), -1), dv = add(pt(i + 1, j), pt(i - 1, j), -1)
       let n = unit(cross(du, dv))
-      const sMid = secAt(j / COLS, u)
-      const rad = add(scale(left, Math.sin(sMid.a)), scale(fore, Math.cos(sMid.a)))
-      const cLocal = add(add(centre, scale(rad, sMid.rLine)), scale(axis, sMid.h))
-      if (dot(n, add(p, cLocal, -1)) < 0) n = scale(n, -1)
-      vertex(p[0], p[1], p[2], n[0], n[1], n[2], sMid.a, u, j / COLS, FUR, 5)
+      const cIn = colData[j % COLS]!.cIn
+      if (dot(n, add(p, cIn, -1)) < 0) n = scale(n, -1)
+      vertex(p[0], p[1], p[2], n[0], n[1], n[2], (j % COLS) / COLS, i / RINGS, colData[j % COLS]!.petal, FUR, 5)
     }
     grids.push([RINGS + 1, COLS + 1])
   }

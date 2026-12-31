@@ -310,15 +310,16 @@ void main(){
   if(m==0){
     col = bodyCoat(vUv, uPal[0]);
     if(uPattern==5 && vDetail > 4.5 && vDetail < 5.5) {
-      // Bandana bib: soft cream blend plus gentle downward-combed fur-strand shading (no hard patch edge).
-      // Bandana bib: creamy longhair patch with soft fur-feathered edges blending into the body coat (never a hard white block).
+      // Eevee-scale cloud mane: soft warm cream (only gently lighter than body fur) with plush shading
+      // in the valleys between the big rounded lobes; inner wall melts into neck/chest fur.
       vec3 bodyC = col;
-      float strands = sin(vUv.x*34. + sin(vUv.y*5. + vUv.x*6.)*1.2)*.55 + sin(vUv.x*52. - vUv.y*10.)*.3;
-      float fx = smoothstep(0., .2, vUv.z)*smoothstep(1., .8, vUv.z);
-      float fy = smoothstep(0., .14, vUv.y)*(1. - .22*smoothstep(.86, 1., vUv.y));
-      float core = fx*fy;
-      vec3 cream = mix(uPal[0], uPal[1], .78) * (1. + strands*.03);
-      col = mix(bodyC, cream, .08 + .92*core);    }
+      float petal = vUv.z;
+      float outer = cos(vUv.y * 6.2831853); // +1 outer belly, -1 inner wall against neck
+      float rim = smoothstep(-.8, .1, outer);
+      float lobeTone = .56 - .2 * (1. - petal) - .08 * (1. - outer);
+      vec3 cream = mix(uPal[0], uPal[1], lobeTone);
+      col = mix(bodyC, cream, .22 + .78 * rim);
+    }
   }
 #ifdef DOG
   if(m==0) col = dogBody(vUv, col);
