@@ -182,7 +182,7 @@ vec3 eyes(vec3 col, vec3 p){
   for(int i=0;i<2;i++){
     float side = i==0?-1.:1.;
     vec2 q = p.xy - vec2(side*EYE.x, EYE.y);
-    float c=TILT.x, s=TILT.y*side; q = vec2(c*q.x + s*q.y, -s*q.x + c*q.y);
+    float c = uPattern==5 ? .9972 : TILT.x, s = (uPattern==5 ? .075 : TILT.y)*side; q = vec2(c*q.x + s*q.y, -s*q.x + c*q.y);
 #ifdef DOG
     q -= uIris[i].xy*.35; // no white to look around in, so the whole eye moves
 #endif
@@ -198,8 +198,22 @@ vec3 eyes(vec3 col, vec3 p){
       vec3 eye = mix(uEye, vec3(1.,.97,.91), uGloss*smoothstep(2.,-8.,q.y)*.6);
       vec4 k = uIris[i];
       vec2 pq = (q-k.xy)/k.zw;
-      eye = mix(eye, uPupil, cover((length(pq)-1.)*min(k.z,k.w)));
-      if(uGloss>.01) eye = mix(eye, vec3(1.,.98,.94), cover(length(q-vec2(-3.2,3.6))-1.2));
+      float pr = length(pq);
+      if(uPattern==5){
+        // Lively blue iris with depth: brighter inner ring next to pupil, slightly deeper outer limbal ring.
+        float dOut = (pr-1.)*min(k.z,k.w), outerD = -d;
+        float innerGlow = exp(-pow((dOut-1.5)/2.4, 2.)), outerRing = smoothstep(2.6,.4,outerD);
+        eye = mix(uEye, uEye*vec3(.76,.83,.94), outerRing*.75);
+        eye = mix(eye, vec3(.63,.85,1.), innerGlow*.42);
+      }
+      eye = mix(eye, uPupil, cover((pr-1.)*min(k.z,k.w)));
+      if(uPattern==5){
+        // Double corneal catchlights on top of pupil + iris so eyes sparkle instead of reading as dark voids.
+        float g1 = cover(length(q-vec2(-2.6,3.3))-1.45);
+        float g2 = cover(length(q-vec2(2.8,-2.5))-.78);
+        eye = mix(eye, vec3(1.,.985,.95), g1*.96);
+        eye = mix(eye, vec3(1.,.985,.95), g2*.78);
+      } else if(uGloss>.01) eye = mix(eye, vec3(1.,.98,.94), cover(length(q-vec2(-3.2,3.6))-1.2));
 #ifdef DOG
       bool lost = bright(col)<.25; // on black fur the eye would not show
       eye = mix(uPupil, vec3(1.,.98,.94), cover(length(q-mix(vec2(-.9,1.7), vec2(-side*.7,1.3), uWorry))-1.05)*smoothstep(2.5,3.3,r.y));

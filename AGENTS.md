@@ -50,3 +50,8 @@
   - 无黑边接缝：`gl.ts` 把 `vDetail>4.5 && m==0` 的 `oData.b` 标为 `.5`（`b` 通道原本在 `postFs` 闲置），`postFs` 的 `stepAt` 对双方 `b` 都在 `.4~.7` 内时跳过深度描边——围脖与身体无黑圈，但各自外轮廓、与腿/头的边界仍有原描边。非重点色猫/狗 `vDetail=0` 且 `ruffOn=false`，与 0.4.8 逐像素一致（实测差异为 0）。
   - 颜色：`mix(uPal[0], uPal[1], .25)`，只比身体浅一丢丢。
   - 测试：`tests/ruff.test.mjs`（CPU 级网格标记/法线/顶点上限检查），已接入 `npm test`。
+
+## 0.5.0 昼夜瞳孔与圆润眼形
+- 纯函数在 `pupil.ts`：`daylightFactor(hour)`（6:00–8:30 渐亮、17:30–20:00 渐暗，`getHours()` 与测试时钟兼容）和 `colorpointPupil(l, moodW, moodH)`（白天 2.0×2.35，晚上 5.2×5.6，配眼球孔径约 8.23 留出约 2.7–3 单位宽的柔和蓝环，避免 85%+ 纯黑填满导致恐怖谷）。
+- `stage.ts` `pointLook`（`next === feline && profile.pattern === 'point'`）下 `uLid` 取 `[wide*1.16, upper*1.055, lower*1.055, open]`（睁眼接近正圆），`uIris` 用 `colorpointPupil` 且在暗光下阻尼 `gaze` 偏移让蓝环居中对称；`pupilLight` 平滑趋近目标，非重点色分支保持原公式。`gl.ts` 仅 `uPattern==5` 减小 `TILT` 外倾角到约 4.3°，并在 `eyes()` 中对 `uPattern==5` 加内圈虹膜提亮（`innerGlow`）、外圈虹膜压深（`outerRing`）和上下双角膜高光（`(-2.6,3.3)` r=1.45 与 `(2.8,-2.5)` r=0.78，画在瞳孔之后）——`uGloss` 对钢蓝眼原为 0 无高光，夜瞳必须带高光才不显空洞。
+- 每 20 秒 `pupilTick` 定时器触发重算（纳入 `timers.pupil`，`halt()` 自动清理）；23 点后仍保留上游 `late()` 困倦闭眼逻辑。单测 `tests/pupil.test.mjs` 已接入 `npm test`。

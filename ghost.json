@@ -2,14 +2,14 @@
   "schemaVersion": 3,
   "id": "kkowl-pet",
   "name": "kkowl pet",
-  "version": "0.4.9",
+  "version": "0.5.0",
   "icon": "assets/icon.png",
   "minCindyVersion": "0.1.184",
   "description": "Keep a blue-eyed colorpoint cat beside your chat composer, with customizable coat, eyes, collar and name.",
   "entry": "main.js",
   "settingsHtml": "settings.html",
   "whenToUse": "When the user wants a blue-eyed colorpoint cat (shared look of colorpoint ragdoll, Siamese and pointed Siberian / Neva cats) as a chat pet, or wants to customize its fur, pattern, eyes, collar or name.",
-  "releaseNotes": "重点色长毛猫新增 3D 立体奶白围脖：脖子根部一圈真实圆润鼓起的长毛环（带柔和毛簇起伏，与身体同材质无黑边接缝），毛色只比身体略微浅一点自然融入，不再刷白块；非重点色猫和狗外观完全不变。",
+  "releaseNotes": "重点色猫新增昼夜光线瞳孔与圆润灵动的眼睛：圆眼形配自然虹膜层次与双高光点；白天光线充足瞳孔缩小变圆、蓝眼睛为主，晚上光线暗瞳孔明显放大（约为白天 2.6 倍）并保留一圈柔和蓝虹膜，明亮有光不空洞，清晨傍晚平滑过渡；其它花纹猫与狗保持原样。包含 3D 立体长毛围脖。",
   "mcpApps": {
     "ui": {
       "resources": [

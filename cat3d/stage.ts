@@ -1,6 +1,7 @@
 // Owns the canvas, the clock and every spring. mascot.ts and winterCatCarry.ts
 // keep deciding what the cat does. This file only decides how the body gets there.
 import { collarOf, collars, initial, type Profile } from '../profile.ts'
+import { daylightFactor, colorpointPupil } from '../pupil.ts'
 import type { Reaction } from './reactions.ts'
 import { moods, type Beats, type Clip, type Expression, type Greeting, type Mood, type Pulse, type Wave } from './clips.ts'
 import { createRenderer, type Face, type Fx, type Renderer } from './gl.ts'
@@ -87,7 +88,8 @@ export function createStage(el: HTMLElement, animal = feline) {
   const show = 'show' in el.dataset // in the wardrobe
 
   let rig = createRig(animal)
-  let look = animal.look(initial, false), collar = collars.indexOf(collarOf(initial)), ruffOn = false
+  let look = animal.look(initial, false), collar = collars.indexOf(collarOf(initial)), ruffOn = false, pointLook = animal === feline && initial.pattern === 'point'
+  let pupilLight = daylightFactor(new Date().getHours())
   let visible = false, reduced = false, frame = 0, last = 0, dirty = true
   const value = Float64Array.from(poses.sit), speed = new Float64Array(SIZE), goal = new Float64Array(SIZE), out = new Float64Array(SIZE)
   // Shoulders lead, hips follow, limbs in between.
@@ -188,7 +190,12 @@ export function createStage(el: HTMLElement, animal = feline) {
   }
 
   // ————— Clock. Nothing runs while hidden, resting frames are not repeated. —————
-  const timers = { next: 0, blink: 0, work: 0, retry: 0, knock: 0 }
+  const timers = { next: 0, blink: 0, work: 0, retry: 0, knock: 0, pupil: 0 }
+  function pupilTick() {
+    if (!visible) return
+    wake()
+    later('pupil', 20_000, pupilTick)
+  }
   function later(name: keyof typeof timers, ms: number, run: () => void) {
     window.clearTimeout(timers[name])
     timers[name] = window.setTimeout(run, ms)
@@ -592,6 +599,11 @@ export function createStage(el: HTMLElement, animal = feline) {
       face.uTongue = Math.abs(d) < .02 ? to : face.uTongue + d*ease(animal.shader ? .045 : .075)
       energy = Math.max(energy, Math.abs(d))
     } else face.uTongue = tongue
+      let pupilMoving = false
+      if (pointLook) {
+        const dl = daylightFactor(new Date().getHours()) - pupilLight
+        if (Math.abs(dl) > .001) { pupilLight += dl * ease(.9); pupilMoving = true } else pupilLight = daylightFactor(new Date().getHours())
+      }
     lids.forEach((lid, i) => {
       const mood = moodOf(t, s, i ? 1 : -1), want = moods[mood]
       want.forEach((to, k) => {
@@ -601,11 +613,20 @@ export function createStage(el: HTMLElement, animal = feline) {
       })
       const [wide, upper, lower, open, irisX, irisY] = animal.eye(lid)
       if (!want[3]) face.uArc[i] = mood === 'smile' ? -1 : 1
-      face.uLid.set([wide*1.12, upper*1.12, lower*1.12, open], i*4)
-      // Keep the pupil inside narrowed lids.
-      const top = Math.max(.6, upper-irisY*.35), low = Math.max(.6, lower-irisY*.35), centre = (Math.min(upper,7.8)-Math.min(lower,7.8))*.5
-      face.uIris.set([gaze.x*1.05, clamp(gaze.y*1.05+centre*.5, -low, top), irisX*1.14, irisY*1.14], i*4)
+      if (pointLook) {
+        // Rounder cookie eye (nearly equal horizontal/vertical radii on open eyes) + light-driven round pupil.
+        const uw = wide * 1.16, uu = upper * 1.055, ul = lower * 1.055
+        face.uLid.set([uw, uu, ul, open], i*4)
+        const [px, py] = colorpointPupil(pupilLight, irisX, irisY), damp = 1 - (1 - pupilLight) * .6
+        const top = Math.max(.6, uu-py*.35), low = Math.max(.6, ul-py*.35), centre = (Math.min(uu,8.2)-Math.min(ul,8.2))*.5
+        face.uIris.set([gaze.x*1.05*damp, clamp(gaze.y*1.05*damp + centre*.4, -low, top), px, py], i*4)
+      } else {
+        face.uLid.set([wide*1.12, upper*1.12, lower*1.12, open], i*4)
+        const top = Math.max(.6, upper-irisY*.35), low = Math.max(.6, lower-irisY*.35), centre = (Math.min(upper,7.8)-Math.min(lower,7.8))*.5
+        face.uIris.set([gaze.x*1.05, clamp(gaze.y*1.05+centre*.5, -low, top), irisX*1.14, irisY*1.14], i*4)
+      }
     })
+      if (pupilMoving) energy = Math.max(energy, .08)
     return energy
   }
 
@@ -714,7 +735,7 @@ export function createStage(el: HTMLElement, animal = feline) {
       }
       const ring = collars.indexOf(collarOf(profile))
       if (ring !== collar) charm.v += 7 // put on with a swing
-      look = animal.look(profile, dark); collar = ring; ruffOn = next === feline && profile.pattern === 'point'; wake()
+      look = animal.look(profile, dark); collar = ring; ruffOn = next === feline && profile.pattern === 'point'; pointLook = ruffOn; wake()
     },
     front() { homing = true; wake() },
     /** Turns the seat by hand, in radians. Without an angle it is let go. */
@@ -730,7 +751,7 @@ export function createStage(el: HTMLElement, animal = feline) {
       visible = next
       if (!next) { halt(); playing = []; posture = null; taps = []; pointer = caret = null; cut = true; last = 0 }
       else {
-        rig.rest(); blink(); work(); wake()
+        rig.rest(); blink(); work(); pupilTick(); wake()
         if (!renderer) absent ? connect() : expectBack()
       }
     },
