@@ -41,3 +41,12 @@
 - **物种切换**：`pet.tsx` 在应用新 profile 前若 `pet` 改变，先 `hunt.interrupt('lost')` 再换装，防止猫的后续片段落到狗/鱼舞台上。
 - **缩放拖拽**：`winterCatCarry` 的宿主位移仍用 CSS px，只有身体本地的后颈抓点、旋转支点、力臂按 `scale()` 缩放；100% 数值保持原样。
 - **回归**：`tests/motionRegressions.mjs` 已接入 `npm test`，覆盖旧 `lean/peek` 定时器、猫→狗/鱼、80/100/150 静止拎持零漂移与准确落点。
+
+## 0.4.8 / 0.4.9 扑跳高度与 3D 立体围脖
+- **腾空高度**：`rig.ts` 新增猫 `leap` 团身姿势（狗 `poses` 用 `get leap()` 兼容类型），`pounceFly(hopScale)` 使用；`pet.tsx` 的 `hopScale()` 按 `sizeScale()` 平滑收敛（150% 下避免耳尖贴画布顶）。
+- **3D 立体长毛围脖（`point` 花纹专属）**：
+  - 教训：在原有皮面（`bodyCoat`/`faceCoat`）刷高纯度白色会因颈短遮挡不均变成「白癜风」色块；独立围脖网格若不做处理，会被 `postFs` 的深度描边在交界处画一圈黑线，看起来像戴了个项圈/游泳圈。
+  - 实现：`rig.ts` 的 `neckRuff` 在脖子 `chest`→`neck` 坐标架（以竖直为主的 `RUFF_VERT` 混合轴）上生成闭合毛簇环网格（`m=0` FUR、`vDetail=5`），身体管身在 `extra.ruff` 时传 `vDetail=6`（几何与原版逐字一致，只改 detail 标签）；`stage.ts` 仅在 `next === feline && profile.pattern === 'point'` 时开启 `ruffOn`。
+  - 无黑边接缝：`gl.ts` 把 `vDetail>4.5 && m==0` 的 `oData.b` 标为 `.5`（`b` 通道原本在 `postFs` 闲置），`postFs` 的 `stepAt` 对双方 `b` 都在 `.4~.7` 内时跳过深度描边——围脖与身体无黑圈，但各自外轮廓、与腿/头的边界仍有原描边。非重点色猫/狗 `vDetail=0` 且 `ruffOn=false`，与 0.4.8 逐像素一致（实测差异为 0）。
+  - 颜色：`mix(uPal[0], uPal[1], .25)`，只比身体浅一丢丢。
+  - 测试：`tests/ruff.test.mjs`（CPU 级网格标记/法线/顶点上限检查），已接入 `npm test`。

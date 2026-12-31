@@ -2,14 +2,14 @@
   "schemaVersion": 3,
   "id": "kkowl-pet",
   "name": "kkowl pet",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "icon": "assets/icon.png",
   "minCindyVersion": "0.1.184",
   "description": "Keep a blue-eyed colorpoint cat beside your chat composer, with customizable coat, eyes, collar and name.",
   "entry": "main.js",
   "settingsHtml": "settings.html",
   "whenToUse": "When the user wants a blue-eyed colorpoint cat (shared look of colorpoint ragdoll, Siamese and pointed Siberian / Neva cats) as a chat pet, or wants to customize its fur, pattern, eyes, collar or name.",
-  "releaseNotes": "扑鼠标腾空跳得更高：新增后腿收起的团身腾空姿势并提高整体离地高度，大尺寸下自动收敛腾空幅度避免耳朵顶画布；保留动作防打断、换宠物停止捕猎和拎起零偏移修复。",
+  "releaseNotes": "重点色长毛猫新增 3D 立体奶白围脖：脖子根部一圈真实圆润鼓起的长毛环（带柔和毛簇起伏，与身体同材质无黑边接缝），毛色只比身体略微浅一点自然融入，不再刷白块；非重点色猫和狗外观完全不变。",
   "mcpApps": {
     "ui": {
       "resources": [
@@ -99,19 +99,19 @@
           },
           {
             "id": "size-up",
-            "title": "\u653e\u5927\u4e00\u70b9"
+            "title": "放大一点"
           },
           {
             "id": "size-down",
-            "title": "\u7f29\u5c0f\u4e00\u70b9"
+            "title": "缩小一点"
           },
           {
             "id": "hunt-now",
-            "title": "\u6251\u4e00\u4e0b"
+            "title": "扑一下"
           },
           {
             "id": "stretch-now",
-            "title": "\u4f38\u61d2\u8170"
+            "title": "伸懒腰"
           }
         ]
       }
@@ -120,7 +120,7 @@
   "tools": [
     {
       "name": "pet_profile",
-      "description": "Read or save this instance\u2019s pet (cat, dog or fish), its appearance and name, perch position, and the date of its last morning stretch for the pet and wardrobe pages.",
+      "description": "Read or save this instance’s pet (cat, dog or fish), its appearance and name, perch position, and the date of its last morning stretch for the pet and wardrobe pages.",
       "parameters": {
         "type": "object",
         "properties": {

@@ -121,7 +121,7 @@ export type Root = {
   drift: { x: number, y: number }         // how far the whole page moved since the last frame
 }
 export type HeadPose = { yaw: number, pitch: number, roll: number, ears: number[] } // ears: L out, L back, R out, R back
-export type Extras = { collar: number, bell: number, bow: number, scarf: number, pads: number[] }
+export type Extras = { collar: number, bell: number, bow: number, scarf: number, pads: number[], ruff?: boolean }
 
 // Materials 0–4 are told apart in the shader, the rest index the palette directly.
 const FUR = 0, EAR = 2, LEG = 3, BRUSH = 4, RED = 5, SCARF = 7, BOW = 8, CLAPPER = 10, WING = 11
@@ -226,6 +226,9 @@ function facing(yaw: number) {
 }
 const xyz = (c: ArrayLike<number>, i = 0): V3 => [c[i], c[i + 1], c[i + 2]]
 
+// Longhair colorpoint neck ruff: plush 3D collar around neck; outline between ruff and body is suppressed in shader.
+const RUFF_K = .25, RUFF_RK = 1.15, RUFF_RW = 7.0, RUFF_RH = 6.4, RUFF_LOCK = 1.1, RUFF_FUR = .5, RUFF_VERT = .55, RUFF_FLARE = 1.8
+
 export function createRig(animal: Animal) {
   const mesh = new Float32Array(MAX_VERTS * STRIDE)
   let verts = 0, grids: number[][] = [], shape = '', indices = new Uint16Array(0)
@@ -270,6 +273,40 @@ export function createRig(animal: Animal) {
       vertex(at[0] + ax[0]*x + ay[0]*y + az[0]*z, at[1] + ax[1]*x + ay[1]*y + az[1]*z, at[2] + ax[2]*x + ay[2]*y + az[2]*z, mx*l, my*l, mz*l, along ?? x, y, z, mat, detail)
     }
     grids.push([rows, columns])
+  }
+
+  /**
+   * Plush longhair neck ruff: soft fur-lock torus-puff around neck. FUR material with detail=5 marker;
+   * shader tags both ruff and ruff-body with data.b=0.5 so no contour seam is drawn between them.
+   */
+  function neckRuff(chest: number[], neck: number[], yaw: number) {
+    const centre = mix(xyz(chest), xyz(neck), RUFF_K), rawAxis = unit(add(xyz(neck), xyz(chest), -1)), axis = unit(mix(rawAxis, [0, 1, 0], RUFF_VERT))
+    const f0 = facing(yaw)(0, 0, 1), fore = unit(add(f0, axis, -dot(f0, axis))), left = cross(axis, fore)
+    const wide = chest[3] * (1 - RUFF_K) + neck[3] * RUFF_K, RINGS = 24, COLS = 56
+    const pts: V3[] = []
+    for (let i = 0; i <= RINGS; i++) {
+      const t = (i % RINGS) / RINGS * Math.PI * 2, ct = Math.cos(t), st = Math.sin(t), outMask = Math.max(0, ct)
+      for (let j = 0; j <= COLS; j++) {
+        const a = (j % COLS) / COLS * Math.PI * 2
+        const rad = add(scale(left, Math.sin(a)), scale(fore, Math.cos(a)))
+        const lock = RUFF_LOCK * (0.8 * Math.sin(a * 8 + .3) + 0.55 * Math.sin(a * 13 + 1.4) + 0.3 * Math.sin(a * 21 + 2.2))
+        const fur = RUFF_FUR * (0.5 * Math.sin(a * 25 + t * 3) + 0.35 * Math.sin(a * 33 - t * 5)) * (0.35 + 0.65 * outMask)
+        const r = wide * RUFF_RK + RUFF_RW * ct + outMask * lock + fur + Math.max(0, -st) * RUFF_FLARE
+        const h = RUFF_RH * st + Math.max(0, st) * lock * .35 + fur * .3
+        pts.push(add(add(centre, scale(rad, r)), scale(axis, h)))
+      }
+    }
+    const idx = (i: number, j: number) => (((i % RINGS) + RINGS) % RINGS) * (COLS + 1) + (((j % COLS) + COLS) % COLS)
+    for (let i = 0; i <= RINGS; i++) for (let j = 0; j <= COLS; j++) {
+      const p = pts[i * (COLS + 1) + j]
+      const du = add(pts[idx(i, j + 1)], pts[idx(i, j - 1)], -1), dv = add(pts[idx(i + 1, j)], pts[idx(i - 1, j)], -1)
+      let n = unit(cross(du, dv))
+      const a = (j % COLS) / COLS * Math.PI * 2, rad = add(scale(left, Math.sin(a)), scale(fore, Math.cos(a)))
+      const cLocal = add(centre, scale(rad, wide * RUFF_RK))
+      if (dot(n, add(p, cLocal, -1)) < 0) n = scale(n, -1)
+      vertex(p[0], p[1], p[2], n[0], n[1], n[2], (j % COLS) / COLS, i / RINGS, 0, FUR, 5)
+    }
+    grids.push([RINGS + 1, COLS + 1])
   }
 
   function paw(p: V3, yaw: number, pads: number, lift: number, along: number) {
@@ -395,7 +432,8 @@ export function createRig(animal: Animal) {
     spine.push([...mix(xyz(neck), skullAt, .55), c[N+3]*.92])
     // "Up" of the first ring points away from the belly, so coats keep their side.
     const [ux, uy, uz] = facing(root.hip)(...cross(add(xyz(c, M), xyz(c, H), -1), add(xyz(c, HJ+4), xyz(c, HJ), -1)))
-    hose(spine, 26, 20, FUR, [ux*cr - uy*sr, ux*sr + uy*cr, uz], 0, 1, rump)
+    hose(spine, 26, 20, FUR, [ux*cr - uy*sr, ux*sr + uy*cr, uz], extra.ruff ? 6 : 0, 1, rump)
+    if (extra.ruff) neckRuff(chest, neck, root.chest)
 
     const body = facing(root.chest), front = body(0, 0, 1)
     for (const [side, m] of [[0, -1], [1, 1]]) {

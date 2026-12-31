@@ -87,7 +87,7 @@ export function createStage(el: HTMLElement, animal = feline) {
   const show = 'show' in el.dataset // in the wardrobe
 
   let rig = createRig(animal)
-  let look = animal.look(initial, false), collar = collars.indexOf(collarOf(initial))
+  let look = animal.look(initial, false), collar = collars.indexOf(collarOf(initial)), ruffOn = false
   let visible = false, reduced = false, frame = 0, last = 0, dirty = true
   const value = Float64Array.from(poses.sit), speed = new Float64Array(SIZE), goal = new Float64Array(SIZE), out = new Float64Array(SIZE)
   // Shoulders lead, hips follow, limbs in between.
@@ -294,7 +294,7 @@ export function createStage(el: HTMLElement, animal = feline) {
     const hind = s.held ? .35 : 0
     const cat = rig.build(out, root, head, {
       collar, bell: charm.x - angle*.4, bow: -Math.abs(charm.x)*.35 + charm.x*.15, scarf: charm.x*1.2 - angle*.5,
-      pads: [o[O.padL], o[O.padR], hind, hind],
+      pads: [o[O.padL], o[O.padR], hind, hind], ruff: ruffOn,
     }, reduced ? 0 : dt, air ? .55 : sleeping ? .35 : 0)
     headBox = { x: cat.head[0], y: cat.head[1] }; tail = cat.tail
     energy = Math.max(energy, cat.energy*.07, expression(t, dt, s, cat.axes))
@@ -714,7 +714,7 @@ export function createStage(el: HTMLElement, animal = feline) {
       }
       const ring = collars.indexOf(collarOf(profile))
       if (ring !== collar) charm.v += 7 // put on with a swing
-      look = animal.look(profile, dark); collar = ring; wake()
+      look = animal.look(profile, dark); collar = ring; ruffOn = next === feline && profile.pattern === 'point'; wake()
     },
     front() { homing = true; wake() },
     /** Turns the seat by hand, in radians. Without an angle it is let go. */

@@ -1,6 +1,6 @@
 {
   "name": "kkowl-pet",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -10,7 +10,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "build": "node build.mjs",
-    "test": "npm run typecheck && npm run build && node --test tests/hunt.test.mjs && node tests/cat3d.mjs && node tests/catSize.mjs && node tests/motionRegressions.mjs && node tests/wardrobe3d.mjs && npm run test:locales && npm run test:contract",
+    "test": "npm run typecheck && npm run build && node --test tests/hunt.test.mjs tests/ruff.test.mjs && node tests/cat3d.mjs && node tests/catSize.mjs && node tests/motionRegressions.mjs && node tests/wardrobe3d.mjs && npm run test:locales && npm run test:contract",
     "test:locales": "node tests/locales.mjs",
     "test:contract": "node --test tests/official-pet.test.mjs",
     "preview": "npm run build && node tests/pointPreview.mjs"

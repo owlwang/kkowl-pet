@@ -293,7 +293,10 @@ void main(){
 #ifdef FISH
   col = m==0 ? fishBody(vUv) : m==2 ? fishFin(vUv) : m==3 ? fishEye(vUv, vDetail) : uPal[m];
 #else
-  if(m==0) col = bodyCoat(vUv, uPal[0]);
+  if(m==0){
+    col = bodyCoat(vUv, uPal[0]);
+    if(uPattern==5 && vDetail > 4.5 && vDetail < 5.5) col = mix(uPal[0], uPal[1], .25);
+  }
 #ifdef DOG
   if(m==0) col = dogBody(vUv, col);
   else if(m==1){ col = dogFace(vUv, faceCoat(vUv, uPal[0])); if(vUv.z>0.) col = mouth(eyes(col, vUv), vUv); }
@@ -345,7 +348,8 @@ void main(){
 #endif
   float d = clamp(far/240.+.5, 0., 1.)*255.;
   oColor = vec4(col, 1.);
-  oData = vec4(floor(d)/255., fract(d), m==1?1.:0., 1.);
+  float oTag = m==0 && vDetail > 4.5 ? .5 : (m==1 ? 1. : 0.);
+  oData = vec4(floor(d)/255., fract(d), oTag, 1.);
 }`
 
 const postVs = `#version 300 es
@@ -356,6 +360,13 @@ in vec2 vUv; out vec4 oColor;
 uniform sampler2D uColor, uData; uniform vec2 uTexel; uniform float uRim, uLineWidth, uSs;
 uniform vec3 uRimA, uRimB, uRimC, uLine; uniform vec2 uRimX;
 float depth(vec2 p){ vec4 d = texture(uData,p); return d.a<.5 ? -999. : (d.r*255.+d.g)/255.*240.-120.; }
+float stepAt(vec2 p, float here, float hereT){
+  vec4 d = texture(uData, p);
+  float nb = d.a<.5 ? -999. : (d.r*255.+d.g)/255.*240.-120.;
+  float s = nb - here;
+  if(hereT > .4 && hereT < .7 && abs(d.b - hereT) < .1) s = 0.;
+  return s;
+}
 void main(){
   vec3 sum = vec3(0.); float a = 0., line = 0.;
   int n = int(uSs);
@@ -364,10 +375,10 @@ void main(){
     vec4 c = texture(uColor,p);
     sum += c.rgb*c.a; a += c.a;
     if(c.a>.5){
-      // Draw the contour on the farther surface, next to whatever covers it.
-      float here = depth(p), step_ = 0.; vec2 w = uTexel*uLineWidth;
-      step_ = max(step_, depth(p+vec2(w.x,0.))-here); step_ = max(step_, depth(p-vec2(w.x,0.))-here);
-      step_ = max(step_, depth(p+vec2(0.,w.y))-here); step_ = max(step_, depth(p-vec2(0.,w.y))-here);
+      // Draw the contour on the farther surface, next to whatever covers it (skip fluff-group seams).
+      float here = depth(p), step_ = 0., hereT = texture(uData, p).b; vec2 w = uTexel*uLineWidth;
+      step_ = max(step_, stepAt(p+vec2(w.x,0.), here, hereT)); step_ = max(step_, stepAt(p-vec2(w.x,0.), here, hereT));
+      step_ = max(step_, stepAt(p+vec2(0.,w.y), here, hereT)); step_ = max(step_, stepAt(p-vec2(0.,w.y), here, hereT));
       line += smoothstep(5.5,10.5,step_);
     }
   }
