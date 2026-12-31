@@ -1,0 +1,461 @@
+// Skeleton, base poses and the per-frame mesh. Cat space: +z is where the cat
+// faces, +y up, −x is the paw on the viewer's left while the cat looks at them.
+import { MAX_VERTS, STRIDE, type Look } from './gl.ts'
+import { DEG, add, clamp, cross, dot, mix, scale, size, smooth, unit, type V3 } from './math.ts'
+import type { Profile } from '../profile.ts'
+import { lookOf } from './look.ts'
+import { greetings, pulses, reactions, type Moves } from './clips.ts'
+import { party } from './party.ts'
+import { patience, recover, stance } from './stances.ts'
+
+export const TAIL = 8
+// The pose names eight guide points. The tail itself is a chain of short equal
+// links that only ever turn, so it can neither crumple nor change its length.
+const LINKS = 16
+// Flat channel layout. Every channel gets its own spring, so a pose change
+// travels through the body instead of cross-fading.
+export const H = 0, M = 4, C = 8, N = 12, HEAD = 16          // hip, mid, chest, neck: x y z r. head: x y z
+export const FS = 19, FP = 27                                 // front shoulder x y z r, paw x y z — left then right
+export const HJ = 33, HK = 41, HP = 49                        // hind joint x y z r, knee x y z r, paw x y z
+export const TL = 55                                          // tail points x y z, relative to the cat
+export const SIZE = TL + TAIL * 3
+
+type P4 = [number, number, number, number]
+export type Sketch = { hip: V3, mid: V3, chest: V3, neck: V3, head: [number, number], shoulder: P4, paw: V3, joint: P4, knee: P4, foot: V3, tail: V3[] }
+// Body points are y z r, limbs are given for the right side and mirrored.
+export function pose(s: Sketch): Float64Array {
+  const out = new Float64Array(SIZE)
+  for (const [at, p] of [[H, s.hip], [M, s.mid], [C, s.chest], [N, s.neck]] as const) out.set([0, ...p], at)
+  out.set([0, ...s.head], HEAD)
+  for (const side of [0, 1]) {
+    const m = side ? 1 : -1
+    const put = (at: number, p: number[]) => { out.set(p, at); out[at] *= m }
+    put(FS + side * 4, s.shoulder); put(FP + side * 3, s.paw)
+    put(HJ + side * 4, s.joint); put(HK + side * 4, s.knee); put(HP + side * 3, s.foot)
+  }
+  s.tail.forEach((p, i) => out.set(p, TL + i * 3))
+  return out
+}
+/** The same body toppled over onto its left, belly to the viewer. The tail is given as it lies. */
+export function toppled(s: Sketch) {
+  const out = pose(s), sin = Math.sin(TOPPLE), cos = Math.cos(TOPPLE)
+  const turn = (i: number) => { const x = out[i], y = out[i + 1]; out[i] = x * cos - y * sin + 17; out[i + 1] = x * sin + y * cos + 14.5 }
+  for (const i of [H, M, C, N, HEAD, ...[0, 1].flatMap(side => [FS + side * 4, FP + side * 3, HJ + side * 4, HK + side * 4, HP + side * 3])]) turn(i)
+  return out
+}
+const TOPPLE = 78 * DEG
+const upright: V3[] = [[0,29,-28],[0,31,-37],[1,37,-43],[3,46,-45],[5,55,-43],[7,63,-39],[8,69,-34],[8,72,-28]]
+// Sitting with the tail up: pleased, or asking what that was.
+const raised: V3[] = [[-2.7,6.8,-25.0],[12.5,6.5,-24.0],[23.8,12.8,-23.0],[28.5,22.5,-22.0],[28.1,32.7,-21.0],[29.6,42.1,-20.0],[36.3,49.0,-19.0],[44.9,48.5,-18.0]]
+// Lying on its side: from the rump over the ledge, tip free to swish.
+const spread: V3[] = [[31,12,-10],[42,10,-9],[51,5,-6],[56,-3,-3],[55,-11,0],[48,-15,3],[39,-15,5],[31,-11,6]]
+export const poses = {
+  // Rounded back, chest up, two front legs together. The tail leaves the rump
+  // sideways, drops over the ledge and turns its tip back in.
+  sit: pose({ hip: [15.8,-15,16.8], mid: [23.5,-7.5,15.6], chest: [25,3.5,13], neck: [33,7,10.5], head: [43.5,10],
+    shoulder: [7.6,22,8,6.6], paw: [7.4,2.6,15.5], joint: [9,14,-10,11], knee: [14.2,10.5,.5,8.6], foot: [13,2.8,9],
+    tail: [[10.1,10.8,-25],[20.5,8.1,-24.1],[27.9,2.7,-21.8],[30.6,-3.8,-18.7],[28.3,-9.9,-15.3],[21.8,-13.9,-12.2],[13.1,-15,-9.9],[4.4,-12.9,-9]] }),
+  stand: pose({ hip: [29,-17,12.6], mid: [31.5,-5,12.4], chest: [29,8,12.2], neck: [38,15,9.8], head: [49,19],
+    shoulder: [7,25,9,6.6], paw: [7,2.6,12], joint: [7.4,25,-17,8.8], knee: [8.6,14,-14,6.2], foot: [7.6,2.6,-19],
+    tail: upright }),
+  // Weight gathered over all four feet, before a rise, a pounce or a landing.
+  crouch: pose({ hip: [17,-15,14.8], mid: [19.5,-4,14.2], chest: [15.5,8,12.4], neck: [22,14,10], head: [31.5,18],
+    shoulder: [9,17,9,6.4], paw: [9.4,2.6,16], joint: [9.4,15,-14,10.5], knee: [14,10,-7,7.4], foot: [12,2.7,-8],
+    tail: [[9.4,8.7,-30],[20.7,7.1,-29],[29.5,3.2,-26.4],[33.9,-2.2,-22.9],[33.3,-7.5,-19.1],[28.3,-11.4,-15.6],[20.6,-13.1,-13],[12.1,-12.2,-12]] }),
+  // Sitting with its own tail held in both front paws.
+  catch: pose({ hip: [15.8,-15,16.8], mid: [22.5,-7,15.4], chest: [23,4,13], neck: [30.5,8,10.5], head: [41,11],
+    shoulder: [7.6,20,9,6.6], paw: [8,11,27], joint: [9,14,-10,11], knee: [14.2,10.5,.5,8.6], foot: [13,2.8,9],
+    tail: [[10,10,-25],[22,7,-23],[32,5,-12],[34,5,3],[28,6,17],[16,9,24],[3,12,26],[-10,17,25]] }),
+  bow: pose({ hip: [33,-19,12.4], mid: [26,-7,12.2], chest: [13.5,8,11.6], neck: [18,16,9.6], head: [27,22],
+    shoulder: [8,13,11,6.2], paw: [8.8,2.4,37], joint: [7.6,30,-19,8.8], knee: [8.6,17,-15,6.2], foot: [8,2.6,-21],
+    tail: [[0,37,-29],[0,41,-37],[0,47,-43],[1,55,-46],[2,63,-46],[3,70,-42],[4,74,-36],[4,75,-30]] }),
+  // Down on the elbows, chin low and stretched ahead, rump and tail up.
+  peer: pose({ hip: [23,-17,15.4], mid: [21.5,-6,14.4], chest: [14.5,8,12.2], neck: [18,17,10.2], head: [23.5,26],
+    shoulder: [9,13,11,6.2], paw: [9.4,2.2,24], joint: [9.2,18,-16,10], knee: [13,11,-9,7.4], foot: [11.5,2.7,-10],
+    tail: [[0,24,-29],[1,27,-38],[2,33,-44],[4,42,-46],[6,51,-44],[8,59,-39],[9,65,-33],[9,67,-26]] }),
+  // Leaning over the ledge, haunches down, to see what is below it.
+  ask: pose({ hip: [16.5,-17,16.4], mid: [22,-7,15], chest: [21,6,12.6], neck: [26,13,10.4], head: [33,20],
+    shoulder: [8.4,18,11,6.4], paw: [8.4,2.4,22], joint: [9.4,14,-13,11], knee: [14.4,10.5,-3,8.6], foot: [13,2.8,5],
+    tail: [[10.1,10.8,-27],[20.5,8.1,-26.1],[27.9,2.7,-23.8],[30.6,-3.8,-20.7],[28.3,-9.9,-17.3],[21.8,-13.9,-14.2],[13.1,-15,-11.9],[4.4,-12.9,-11]] }),
+  // Down on its chest at the very edge, back flat, tail let go.
+  mope: pose({ hip: [13.5,-17,15.6], mid: [16,-5,14.6], chest: [12.5,8,12.4], neck: [14,16,10.4], head: [18.5,25],
+    shoulder: [9.6,10,12,6.2], paw: [10.5,1.8,27], joint: [10.8,11.5,-15,11], knee: [15.6,8.8,-6,8.6], foot: [14,2.6,2],
+    tail: [[6,8,-29],[16,5,-28.5],[23,-1,-26.5],[26,-8,-23.5],[25.5,-15,-20],[22,-21,-17],[17.5,-25,-15],[12,-27,-14]] }),
+  // On its back, all four paws in the air.
+  belly: toppled({ hip: [-4,0,14.6], mid: [10,-2,15], chest: [24,-1,12.8], neck: [36,2,10], head: [47,7],
+    shoulder: [9,24,4,6.4], paw: [17,24,15], joint: [8,-4,3,9.6], knee: [17,-4,11,7.4], foot: [18,-17,17], tail: spread }),
+  // Curled around whatever it holds, hind paws drawn up for a kick.
+  hug: toppled({ hip: [-2,-1,14.8], mid: [11,-5,14.8], chest: [24,-2,12.8], neck: [35,3,10], head: [45,9],
+    shoulder: [9,24,6,6.4], paw: [6,18,28], joint: [8,-2,4,9.6], knee: [15,2,15,7.6], foot: [9,-6,26], tail: spread }),
+  // Chin on the ledge, back rising behind it, tail hanging and hooked.
+  sleep: pose({ hip: [16,-17,16.8], mid: [21,-5,16.4], chest: [15,8,13.2], neck: [16,15,10.6], head: [19,22],
+    shoulder: [9.5,11,12,6.2], paw: [9.5,1.8,24], joint: [10.5,12.5,-15,11.4], knee: [15.4,9.4,-6,8.8], foot: [13.6,2.6,2.5],
+    tail: [[4.4,9.4,-30],[18,6.1,-28.8],[27.7,0.1,-25.6],[31.4,-6.8,-21.3],[29,-13,-16.7],[22.1,-16.7,-12.4],[12.7,-17.2,-9.2],[3.4,-14.6,-8]] }),
+  // Lifted by the scruff. Back legs and tail fall under their own weight.
+  held: pose({ hip: [-9,1,12.8], mid: [8,-2,11.8], chest: [25,-1,12], neck: [36,2,10.4], head: [45,8],
+    shoulder: [8.6,26,4,6.4], paw: [10.2,5.5,12.5], joint: [7,-11,1,8.8], knee: [9.8,-20,5.5,6.6], foot: [8.4,-31,5],
+    tail: [[0,-15,-8],[0,-21,-13.5],[1,-28,-15],[2,-35,-13],[3.5,-41,-9],[5.5,-45,-3.5],[7.5,-45.5,2.5],[8.5,-42.5,7]] }),
+  fall: pose({ hip: [19,-14,13], mid: [27,-5,12.4], chest: [27.5,6,12.2], neck: [36,11,10], head: [46.5,14],
+    shoulder: [9,23,8,6.4], paw: [12.5,-1,17], joint: [8.6,17,-13,9.4], knee: [13,8,-9,7], foot: [13.4,-4,-9],
+    tail: [[0,23,-26],[-1,28,-33],[-2,35,-39],[-2,43,-42],[-1,51,-43],[1,59,-41],[3,65,-37],[4,69,-32]] }),
+  // Belly to the wall. With the body turned, this one is seen from behind.
+  grip: pose({ hip: [2,-2,13.4], mid: [17,-3,12.4], chest: [32,0,12.2], neck: [42,3,10.4], head: [51,4],
+    shoulder: [9.5,38,4,6.6], paw: [15,70,13], joint: [8.6,1,-1,9.6], knee: [16,-3,6,7.2], foot: [13.5,-14.5,13],
+    tail: [[0,-3,-14],[2,-9,-20],[6,-16,-22],[11,-23,-20],[16,-29,-16],[20,-33,-11],[21,-34,-5],[19,-32,1]] }),
+}
+export type PoseName = keyof typeof poses
+
+/** World transform of the whole figure. */
+export type Root = {
+  chest: number; hip: number              // yaw of the shoulders and of the hips, radians
+  feet: Float64Array                      // yaw of each planted foot: FL FR HL HR
+  x: number; y: number                    // offset in view space
+  roll: number; px: number; py: number    // swing around the scruff
+  sway: number                            // sideways sway of the hips, view space
+  shake: number                           // roll wave through head → chest → hips
+  tail: number; curl: number; raise: number // tail swing in radians, lift of the tip
+  drift: { x: number, y: number }         // how far the whole page moved since the last frame
+}
+export type HeadPose = { yaw: number, pitch: number, roll: number, ears: number[] } // ears: L out, L back, R out, R back
+export type Extras = { collar: number, bell: number, bow: number, scarf: number, pads: number[] }
+
+// Materials 0–4 are told apart in the shader, the rest index the palette directly.
+const FUR = 0, EAR = 2, LEG = 3, BRUSH = 4, RED = 5, SCARF = 7, BOW = 8, CLAPPER = 10, WING = 11
+export const SKULL = 1, BELL = 9, PAD = 12
+
+// Closed shapes that only ever get moved around: position and normal per vertex.
+type Shell = { data: Float32Array, rows: number, columns: number }
+export function shell(rows: number, columns: number, bend = (p: V3) => p): Shell {
+  const point = (row: number, column: number) => {
+    const a = column / columns * Math.PI * 2, b = row / rows * Math.PI
+    return bend([Math.sin(b) * Math.sin(a), Math.cos(b), Math.sin(b) * Math.cos(a)])
+  }
+  const data: number[] = [], h = .03
+  for (let i = 0; i <= rows; i++) for (let j = 0; j <= columns; j++) {
+    const row = clamp(i, h, rows - h), p = point(row, j) // the poles have no normal of their own
+    data.push(...p, ...unit(cross(add(point(row + h / 2, j), p, -1), add(point(row, j + h / 2), p, -1))))
+  }
+  return { data: Float32Array.from(data), rows: rows + 1, columns: columns + 1 }
+}
+const globe = shell(9, 14)
+// Wide, slightly flat on top, fuller below the eyes, small muzzle.
+const skull = shell(24, 36, p => {
+  const e = 2.25, [x, y, z] = scale(p, (Math.abs(p[0]) ** e + Math.abs(p[1]) ** e + Math.abs(p[2]) ** e) ** (-1 / e))
+  const cheek = 1 + .035 * Math.exp(-(((y + .22) / .38) ** 2))
+  const muzzle = Math.max(0, z) * Math.exp(-((x / .36) ** 2) - (((y + .30) / .30) ** 2)) * 3.4
+  return [x * 25.4 * cheek, y * 20.8, z * 20.6 + muzzle]
+})
+
+/** Everything one kind of pet does not share with another. */
+export type Animal = {
+  look(profile: Profile, dark: boolean): Look
+  /** Switches on its own markings and features in the shader. */
+  shader?: string
+  poses: Record<PoseName, Float64Array>
+  /** Scale of the head with all that is on it. */
+  size?: number
+  /** In head space, all moved as one. */
+  skull: { shell: Shell, mat: number }[]
+  /** Right ear from root to tip, turning about `root`. `open`: how far it faces sideways, seen from the front and from the side.
+   *  `folded` is the same ear when it is down, on the left side or on `both`. */
+  ear: { path: P4[], root: [x: number, y: number], flat: number, open: [number, number], folded?: P4[], both?: boolean,
+    /** So long that it comes to lie on the floor when the head is down. */
+    trails?: boolean
+    /** How much of a gesture reaches it, 1 by default. */
+    swing?: number
+    /** Whether a point is on it: from the middle of the head, up being positive, `side` −1 for the left one. */
+    hit(x: number, y: number, side: number, yaw: number): boolean }
+  /** Length on the ground and in the air, radius along it. `inward`: how much of a wag goes back behind the body, 1 by default. */
+  tail: { long: [number, number], radius(u: number): number, inward?: number }
+  /** Body radius multipliers for hip, waist and chest, to give a rounder belly; default is 1. */
+  girth?: readonly number[]
+  paw: number
+  /** How far the back rounds, seen from the side. */
+  arch: number
+  moves: Moves
+  /** How hard its legs run in the air. A cat hangs still. */
+  paddle?: number
+  /** Whether it may catch hold of a wall on its way down. */
+  climbs?: boolean
+  /** Runs in a circle on quick feet, where a cat turns on the spot. */
+  trots?: boolean
+  /** Turns the lids and pupils of a mood into its own. */
+  eye(mood: number[]): number[]
+}
+export const cat: Animal = {
+  look: lookOf, poses, climbs: true, skull: [{ shell: skull, mat: SKULL }],
+  // Triangular, rounded tip.
+  ear: { path: [[13.2,8,-1,11.4], [15.2,18,-1.4,8.2], [17.4,27.5,-1.2,4.4], [18.6,33.4,-.6,1.9]], root: [13.6,10], flat: .46, open: [0,68],
+    hit: (x, y, side, yaw) => y >= 13 && y <= 39 && Math.abs(x - side*(14+(y-14)*.22)*Math.cos(yaw)) < 2.5+9*(1-(y-13)/26)*Math.max(.5, Math.abs(Math.cos(yaw))) },
+  tail: { long: [68,56], radius: u => 5.75 - .55*u - u**4 }, paw: 1, arch: 1, eye: mood => mood, girth: [1.15, 1.24, 1.12],
+  moves: { reactions, greetings, pulses, stance, recover, patience, party },
+}
+
+// A hose starts and ends in a dome: sine and cosine of the latitude of each ring.
+const domed = (...lats: number[]) => lats.map(lat => [Math.sin(lat * DEG), Math.max(1e-3, Math.cos(lat * DEG))])
+const dome = domed(25, 55, 90), rump = domed(12, 24, 36, 48, 60, 75, 90) // the rump is an outline of its own
+const circles: Record<number, [cos: number, sin: number][]> = {}
+const circle = (sides: number) => circles[sides] ??= Array.from({ length: sides + 1 }, (_, i) => [Math.cos(i / sides * Math.PI * 2), Math.sin(i / sides * Math.PI * 2)])
+
+/** Points with one more at each end, mirrored, so that a curve does not stall there. */
+function extend<P extends number[]>(points: P[]) {
+  const beyond = (a: P, b: P) => a.map((v, k) => 2 * v - b[k]) as P
+  return [beyond(points[0], points[1]), ...points, beyond(points.at(-1)!, points.at(-2)!)]
+}
+/** Weighted sum of four neighbouring points. */
+function blend(path: number[][], j: number, a: number, b: number, c: number, d: number) {
+  const [p, q, r, s] = [path[j], path[j + 1], path[j + 2], path[j + 3]]
+  const at = (k: number) => a * p[k] + b * q[k] + c * r[k] + d * s[k]
+  return [at(0), at(1), at(2), at(3)]
+}
+/** Shortest turn from one direction to another, as a rotation vector. */
+function turn(from: V3, to: V3) {
+  const axis = cross(from, to), sin = size(axis), cos = dot(from, to), angle = Math.atan2(sin, cos)
+  // Straight about: swing out sideways, the whole tail the same way round.
+  if (sin < .05 && cos < 0) { axis[2] += .05; return scale(axis, angle / size(axis)) }
+  return sin > 1e-6 ? scale(axis, angle / sin) : axis
+}
+/** Directions of an upright frame that faces `yaw`: x to its right, y up, z ahead. */
+function facing(yaw: number) {
+  const s = Math.sin(yaw), c = Math.cos(yaw)
+  return (x: number, y: number, z: number): V3 => [c * x + s * z, y, c * z - s * x]
+}
+const xyz = (c: ArrayLike<number>, i = 0): V3 => [c[i], c[i + 1], c[i + 2]]
+
+export function createRig(animal: Animal) {
+  const mesh = new Float32Array(MAX_VERTS * STRIDE)
+  let verts = 0, grids: number[][] = [], shape = '', indices = new Uint16Array(0)
+  let links: V3[] = [], spins: V3[] = [], long = 0
+  let fold = { x: 1, v: 0 }, was: { yaw: number, y: number, roll: number } | null = null
+
+  function vertex(x: number, y: number, z: number, nx: number, ny: number, nz: number, a: number, b: number, c: number, mat: number, detail: number) {
+    const o = verts++ * STRIDE
+    mesh[o] = x; mesh[o+1] = y; mesh[o+2] = z; mesh[o+3] = nx; mesh[o+4] = ny; mesh[o+5] = nz
+    mesh[o+6] = a; mesh[o+7] = b; mesh[o+8] = c; mesh[o+9] = mat; mesh[o+10] = detail
+  }
+
+  // Rubber hose: a round tube along a Catmull-Rom curve of x y z radius.
+  // The frame is carried along the curve, so bends and curls never pinch.
+  function hose(points: number[][], rings: number, sides: number, mat: number, up: V3, detail = 0, flat = 1, caps = dome) {
+    const path = extend(points), spans = points.length - 1, around = circle(sides)
+    for (let i = -caps.length; i <= rings + caps.length; i++) {
+      const t = clamp(i / rings, 0, 1), j = Math.min(spans - 1, Math.floor(t * spans)), f = t * spans - j, f2 = f * f, f3 = f2 * f
+      const p = blend(path, j, -.5*f3+f2-.5*f, 1.5*f3-2.5*f2+1, -1.5*f3+2*f2+.5*f, .5*f3-.5*f2)
+      const g = blend(path, j, -1.5*f2+2*f-.5, 4.5*f2-5*f, -4.5*f2+4*f+.5, 1.5*f2-f)
+      const pace = size(xyz(g)) || 1, ahead = scale(xyz(g), 1 / pace)
+      up = add(up, ahead, -dot(up, ahead))
+      up = unit(size(up) < 1e-3 ? [ahead[1], ahead[2], ahead[0]] : up)
+      const [tx, ty, tz] = ahead, [nx, ny, nz] = up, [bx, by, bz] = cross(ahead, up)
+      const past = i < 0 ? -i : i - rings, [sin, cos] = past > 0 ? caps[past - 1] : [0, 1], end = i < 0 ? -sin : sin
+      const r = Math.max(.05, p[3]), wide = cos * r, out = end * r, slope = past > 0 ? end / cos : -g[3] / pace
+      for (const [cw, sw] of around) {
+        const u = cw * flat, w = cw / flat
+        const mx = nx*w + bx*sw + tx*slope, my = ny*w + by*sw + ty*slope, mz = nz*w + bz*sw + tz*slope, l = 1 / (Math.sqrt(mx*mx + my*my + mz*mz) || 1)
+        // uv: distance along the bone, sine and cosine of the angle from the back
+        vertex(p[0] + (nx*u + bx*sw)*wide + tx*out, p[1] + (ny*u + by*sw)*wide + ty*out, p[2] + (nz*u + bz*sw)*wide + tz*out, mx*l, my*l, mz*l, t, sw, cw, mat, detail)
+      }
+    }
+    grids.push([rings + 1 + 2 * caps.length, sides + 1])
+  }
+  /** Puts a shell in place. The axes carry its orientation and its radii. */
+  function stamp({ data, rows, columns }: Shell, at: V3, ax: V3, ay: V3, az: V3, mat: number, detail = 0, along?: number) {
+    const ix = 1 / dot(ax, ax), iy = 1 / dot(ay, ay), iz = 1 / dot(az, az)
+    for (let i = 0; i < data.length; i += 6) {
+      const x = data[i], y = data[i+1], z = data[i+2], a = data[i+3]*ix, b = data[i+4]*iy, c = data[i+5]*iz
+      const mx = ax[0]*a + ay[0]*b + az[0]*c, my = ax[1]*a + ay[1]*b + az[1]*c, mz = ax[2]*a + ay[2]*b + az[2]*c, l = 1 / Math.sqrt(mx*mx + my*my + mz*mz)
+      vertex(at[0] + ax[0]*x + ay[0]*y + az[0]*z, at[1] + ax[1]*x + ay[1]*y + az[1]*z, at[2] + ax[2]*x + ay[2]*y + az[2]*z, mx*l, my*l, mz*l, along ?? x, y, z, mat, detail)
+    }
+    grids.push([rows, columns])
+  }
+
+  function paw(p: V3, yaw: number, pads: number, lift: number, along: number) {
+    // A raised paw tips over, so its pads show for a moment.
+    const tip = Math.min(1.25, Math.max(0, lift) * .035 + pads * 1.1), c = Math.cos(tip), s = Math.sin(tip)
+    const to = facing(yaw), side = to(1, 0, 0), top = to(0, c, -s), toe = to(0, s, c), at = add(p, to(0, .6, 1.6))
+    stamp(globe, at, scale(side, 5.7*animal.paw), scale(top, 4.7), scale(toe, 6.7*animal.paw), LEG, 1, along)
+    if (pads <= .02) return
+    const k = Math.min(1, pads * 1.4), sole = add(at, top, -3.6)
+    for (const [x, z, r] of [[0,-1.1,2.5], [-2.9,2.9,1.15], [0,3.9,1.2], [2.9,2.9,1.15]])
+      stamp(globe, add(add(sole, side, x), toe, z), scale(side, r*k), scale(top, -1.7*k), scale(toe, r*k), PAD)
+  }
+
+  // A B-spline through the guide points gives the wanted curve, with no corner
+  // anywhere. Every link then turns towards its own part of that curve: quickly
+  // at the rump, later and softer at the tip.
+  function tail(guide: V3[], drift: Root['drift'], dt: number, loose: number) {
+    const path = extend(guide), spans = guide.length - 1, curve: V3[] = [], run = [0], fresh = !links.length || dt <= 0
+    for (let i = 0; i <= 64; i++) {
+      const t = i / 64 * spans, j = Math.min(spans - 1, Math.floor(t)), f = t - j, g = 1 - f
+      curve.push(xyz(blend(path, j, g*g*g/6, (3*f*f*f-6*f*f+4)/6, (-3*f*f*f+3*f*f+3*f+1)/6, f*f*f/6)))
+      if (i) run.push(run[i-1] + size(add(curve[i], curve[i-1], -1)))
+    }
+    let last = curve[0], j = 0
+    const aim = Array.from({ length: LINKS }, (_, i) => {
+      const s = run[64] * (i + 1) / LINKS
+      while (j < 63 && run[j+1] < s) j++
+      const p = mix(curve[j], curve[j+1], Math.min(1, (s - run[j]) / Math.max(1e-6, run[j+1] - run[j]))), way = unit(add(p, last, -1))
+      last = p
+      return way
+    })
+    // Between two poses the guides bunch up. The tail keeps its length regardless,
+    // a little shorter in the air so that a hard swing stays on the page.
+    const full = animal.tail.long[loose > .5 ? 1 : 0]
+    long = fresh ? full : long + (full - long) * (1 - Math.exp(-dt / .14))
+    let energy = 0
+    if (fresh) { links = aim; spins = aim.map(() => [0, 0, 0]) }
+    else {
+      const steps = Math.max(1, Math.ceil(dt / .008)), h = dt / steps
+      // What a link shares with its neighbours keeps the bend even.
+      const beside = (list: V3[], i: number) => mix(list[Math.max(0, i-1)], list[Math.min(LINKS-1, i+1)], .5)
+      // Air drags the tail against the way the page moves.
+      spins = spins.map((spin, i) => add(spin, cross(links[i], [-drift.x*.30, -drift.y*.30, 0]), i / (LINKS-1)))
+      for (let n = 1; n <= steps; n++) {
+        const twist = links.map((link, i) => turn(link, aim[i]))
+        for (let i = 0; i < LINKS; i++) {
+          const u = i / (LINKS-1), w = (27 - 14*u) * (1 - loose*.30), z = .66 - .12*u
+          const error = mix(twist[i], beside(twist, i), .5), lag = add(beside(spins, i), spins[i], -1)
+          const spin = add(add(scale(spins[i], 1 - 2*z*w*h), error, w*w*h), lag, 26*h), fast = size(spin)
+          spins[i] = fast > 24 ? scale(spin, 24 / fast) : spin
+          links[i] = unit(add(links[i], cross(spins[i], links[i]), h))
+          if (n === steps) energy = Math.max(energy, fast * 2.2, size(error) * 16)
+        }
+      }
+    }
+    let at = curve[0]
+    const points = [at, ...links.map(link => at = add(at, link, long / LINKS))]
+    hose(points.map(([x, y, z], i) => {
+      // The page ends 24 px below the ledge. Ease the curve flat well before it.
+      const u = i / LINKS, low = -34 + z*.158 - y
+      return [x, low > 0 ? y + low - 12.5*(1 - Math.exp(-low/12.5)) : y, z, animal.tail.radius(u)]
+    }), 48, 14, BRUSH, [0, .3, 1])
+    return { energy, points }
+  }
+
+  /** A folded tip is loose: a quick turn or a drop throws it up, then it flops back. */
+  function flop(yaw: number, y: number, roll: number, dt: number) {
+    if (!was || dt <= 0) fold = { x: 1, v: 0 }
+    else {
+      fold.v -= Math.abs(yaw-was.yaw)*5 + Math.abs(roll-was.roll)*3 + Math.max(0, was.y-y)*.5
+      const steps = Math.max(1, Math.ceil(dt/.008)), h = dt/steps
+      for (let n = 0; n < steps; n++) { fold.v += ((1-fold.x)*190 - fold.v*9)*h; fold.x = clamp(fold.x + fold.v*h, 0, 1.2) }
+    }
+    was = { yaw, y, roll }
+    return Math.max(Math.abs(fold.v)*3, Math.abs(1-fold.x)*20)
+  }
+
+  /** `floor` is where the bell comes to lie. */
+  function collar(floor: number, kind: number, chest: number[], neck: number[], yaw: number, look: number, roll: number, { bell, bow, scarf }: Extras) {
+    // Sits square to the spine just above the shoulders, whatever the pose.
+    const k = .22, centre = mix(xyz(chest), xyz(neck), k), axis = unit(add(xyz(neck), xyz(chest), -1))
+    const to = facing(yaw + clamp(look - yaw, -.7, .7) * .4), side = to(1, 0, 0), up = to(0, 1, 0), front = to(0, 0, 1)
+    // Front of the ring: where the chest faces, flattened into the ring's plane.
+    const ahead: V3 = [front[0]*Math.cos(roll), front[0]*Math.sin(roll), front[2]], fore = unit(add(ahead, axis, -dot(ahead, axis))), left = cross(axis, fore)
+    const wide = chest[3]*(1-k) + neck[3]*k + (kind === 3 ? .6 : .2)
+    const around = (a: number, r: number, lift = 0) => add(add(add(centre, left, Math.sin(a)*r), fore, Math.cos(a)*r), axis, lift)
+    hose(Array.from({ length: 13 }, (_, i) => [...around(i/12*Math.PI*2 + Math.PI, wide), kind === 3 ? 3.5 : 2.3]), 36, 8, [RED, BOW, SCARF][kind - 1], axis)
+    const knot = around(0, wide + 1.4, -1.6)
+    if (kind === 1) {
+      const at = add(knot, to(Math.sin(bell)*4.4, -Math.cos(bell)*3.4, 1.2))
+      at[1] = Math.max(at[1], floor + 3.9)
+      stamp(globe, at, scale(side, 3.9), scale(up, 3.9), scale(front, 3.9), BELL)
+      stamp(globe, add(at, to(0, -1.1, 2.7)), scale(side, 1.3), scale(up, 1.3), scale(front, 1.4), CLAPPER)
+    } else if (kind === 2) {
+      for (const m of [-1, 1]) {
+        const s = Math.sin(.34*m), c = Math.cos(.34*m), h = 4.8*(1 + bow)
+        stamp(globe, add(knot, to(m*6.4, -.6, 1.4)), to(6.6*c, 6.6*s, 0), to(-h*s, h*c, 0), scale(front, 2.6), WING)
+      }
+      stamp(globe, add(knot, to(0, -.6, 2.2)), scale(side, 2.8), scale(up, 2.8), scale(front, 2.6), BOW)
+    } else {
+      const base = around(.55, wide + 1.2, -1)
+      hose([0, 1, 2, 3].map(i => [...add(add(base, to(Math.sin(scarf)*5.2, -Math.cos(scarf)*5.2, .5), i), [side[0], 0, 0], i*.9), i < 3 ? 4 : 4.4]), 10, 10, SCARF, front, 1, .5)
+    }
+  }
+
+  function build(c: Float64Array, root: Root, head: HeadPose, extra: Extras, dt: number, loose: number) {
+    verts = 0; grids = []
+    const cr = Math.cos(root.roll), sr = Math.sin(root.roll)
+    // Cat space → view space. `k` blends hips (0) to shoulders (1).
+    const place = (p: V3, yaw: number, k: number): V3 => {
+      const [x, y, z] = facing(yaw)(...p), wave = root.shake * (k - .35)
+      const X = x + root.sway*(1-k) + wave*p[1]*.05 - root.px, Y = y - wave*p[0]*.05 - root.py
+      return [X*cr - Y*sr + root.px + root.x, X*sr + Y*cr + root.py + root.y, z]
+    }
+    const girth = animal.girth ?? []
+    const spine = ([[H, 0, 0], [M, .5, 1], [C, 1, 2], [N, 1, 3]] as const).map(([at, k, gi]) => {
+      const r = c[at+3]*(girth[gi] ?? 1), [px, py, pz] = place(xyz(c, at), root.hip + (root.chest - root.hip)*k, k)
+      // Lift the spine by most of the added radius so a rounder belly still rests on the floor.
+      return [px, py + (r - c[at+3])*.85, pz, r]
+    })
+    const [hip, , chest, neck] = spine, skullAt = place(xyz(c, HEAD), root.chest, 1)
+    // Finish the neck inside the skull. The seam stays hidden at every angle.
+    spine.push([...mix(xyz(neck), skullAt, .55), c[N+3]*.92])
+    // "Up" of the first ring points away from the belly, so coats keep their side.
+    const [ux, uy, uz] = facing(root.hip)(...cross(add(xyz(c, M), xyz(c, H), -1), add(xyz(c, HJ+4), xyz(c, HJ), -1)))
+    hose(spine, 26, 20, FUR, [ux*cr - uy*sr, ux*sr + uy*cr, uz], 0, 1, rump)
+
+    const body = facing(root.chest), front = body(0, 0, 1)
+    for (const [side, m] of [[0, -1], [1, 1]]) {
+      const fs = FS+side*4, fp = FP+side*3, a = place(xyz(c, fs), root.chest, 1), turned = root.feet[side]
+      let b = place(xyz(c, fp), turned, 1)
+      // A raised paw goes around the skull, or rests on it. Never through it.
+      const clear = clamp((c[fp+1]-7)/6, 0, 1), away = add(add(b, skullAt, -1), body(m*2, 0, 0)), deep = Math.hypot(away[0]/29, away[1]/24, away[2]/25)
+      if (clear && deep < 1) b = add(b, away, (1/Math.max(.2, deep) - 1)*clear)
+      // The elbow gives whatever length the shoulder–paw distance leaves over.
+      const slack = Math.sqrt(Math.max(0, 25*25 - size(add(a, b, -1))**2)) * .30
+      const elbow = add(mix(a, b, .5), body(m*.55, -.12, -.75), slack)
+      hose([[b[0], b[1]+.8, b[2], 5.1], [...elbow, c[fs+3]*.74], [...a, c[fs+3]]], 12, 12, LEG, front)
+      paw(b, turned, extra.pads[side], c[fp+1]-2.6, .1)
+
+      const hj = HJ+side*4, hk = HK+side*4, hp = HP+side*3, planted = root.feet[2+side]
+      const foot = place(xyz(c, hp), planted, 0), knee = place(xyz(c, hk), (root.hip+planted)/2, 0), joint = place(xyz(c, hj), root.hip, 0)
+      hose([[foot[0], foot[1]+.8, foot[2], 5], [...knee, c[hk+3]], [...joint, c[hj+3]]], 14, 14, LEG, front, -1)
+      paw(foot, planted, extra.pads[2+side], c[hp+1]-2.6, .2)
+    }
+
+    const start = place(xyz(c, TL), root.hip, 0), guide = [mix(xyz(hip), start, .5), start]
+    for (let i = 1; i < TAIL; i++) {
+      const u = i/(TAIL-1), [x, y, z] = add(place(mix(xyz(c, TL+i*3), raised[i], root.raise), root.hip, 0), start, -1)
+      const a = root.tail*u*(2-u), s = Math.sin(a), q = Math.cos(a)
+      guide.push(add(start, [x*q - y*s, x*s + y*q + root.curl*u*u*1.5, z]))
+    }
+    const { energy, points } = tail(guide, root.drift, dt, loose)
+
+    // Yaw, then pitch about the ears, then roll in the picture plane.
+    const roll = head.roll + root.roll + root.shake*.05, cz = Math.cos(roll), sz = Math.sin(roll), cp = Math.cos(head.pitch), sp = Math.sin(head.pitch), look = facing(head.yaw)
+    const axes = ([[1, 0, 0], [0, cp, -sp], [0, sp, cp]] as V3[]).map((v): V3 => { const [x, y, z] = look(...v); return [x*cz - y*sz, x*sz + y*cz, z] }) as [V3, V3, V3]
+    if (animal.size) for (const axis of axes) for (const k of [0, 1, 2]) axis[k] *= animal.size
+    const onHead = (p: ArrayLike<number>) => axes.reduce((at, axis, k) => add(at, axis, p[k]), skullAt), ground = loose > .5 ? -Infinity : root.y
+    for (const { shell, mat } of animal.skull) stamp(shell, skullAt, ...axes, mat)
+    // From the side an ear opens outwards. Edge on, the pair would look like horns.
+    const { path, root: [rx, ry], flat, open: [ahead, aside], folded, both, trails } = animal.ear, open = (ahead + (aside-ahead) * smooth(.42, .94, Math.abs(Math.sin(head.yaw)))) * DEG
+    const swung = folded ? flop(head.yaw, skullAt[1], roll, dt) : 0
+    for (const [side, m] of [[0, -1], [1, 1]]) {
+      const out = head.ears[side*2], back = head.ears[side*2+1], co = Math.cos(out), so = Math.sin(out), first = verts
+      const folds = folded && (both || !side), ear = folds ? path.map((p, i) => p.map((v, k) => v + (folded[i][k]-v)*fold.x) as P4) : path
+      hose(ear.map(([x, y, z, r]) => {
+        const dx = x-rx, h = y-ry, up = h*co - dx*so
+        const p: V3 = [m*(rx + dx*co + h*so), ry + up*Math.cos(back), z - up*Math.sin(back)]
+        const at = onHead(p), wide = r*(animal.size ?? 1), under = trails ? Math.max(0, ground + wide - at[1]) : 0
+        return [...add(add(at, [axes[0][0], 0, axes[0][2]], m*under*1.4), [0, under, 0]), wide]
+      }), folded ? 20 : 12, 14, EAR, add(add(scale(axes[2], Math.cos(open)), axes[0], m*Math.sin(open)), axes[1], folded ? Math.sin(open) : 0), 0, flat, folded ? rump : dome) // a blunt tip is an outline of its own
+      // x keeps the patch colour of that side, z runs up the ear, detail tells its front. A folded ear counts double.
+      for (let o = first*STRIDE; o < verts*STRIDE; o += STRIDE) { mesh[o+10] = mesh[o+8]; mesh[o+8] = mesh[o+6]; mesh[o+6] = folds ? m*(1+fold.x) : m }
+    }
+    if (extra.collar) collar(ground, extra.collar, chest, neck, root.chest, head.yaw, root.roll, extra)
+
+    // The triangles only change with the collar or when pads come into view.
+    const next = grids.join(';')
+    if (next !== shape) {
+      shape = next
+      const list: number[] = []
+      let base = 0
+      for (const [rows, columns] of grids) {
+        for (let i = 0; i < rows-1; i++) for (let a = base + i*columns; a < base + (i+1)*columns - 1; a++) list.push(a, a+columns, a+1, a+1, a+columns, a+columns+1)
+        base += rows*columns
+      }
+      indices = new Uint16Array(list)
+    }
+    return { mesh, verts, indices, energy: Math.max(energy, swung), head: skullAt, axes, tail: points }
+  }
+  return { build, rest() { links = []; was = null } }
+}

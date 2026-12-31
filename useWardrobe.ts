@@ -1,0 +1,64 @@
+import { useEffect, useRef, useState } from 'react'
+import { collars, dogAccents, dogEars, dogFurs, dogHairs, dogPatterns, dogTails, fishBodies, fishExtras, fishEyes, fishFins, fishPaints, fishPatterns, fishTails, furs, initial, irises, patterns, profile, type Profile } from './profile.ts'
+import { canReload, createProfileReader, sameProfile, type EditStatus } from './profileSync.ts'
+import type { Store } from './bridge.ts'
+import { species, wornBy } from './cat3d/fish.ts'
+
+const pick = <T,>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)]
+
+/** The draft of a pet, its saved copy and everything the editor may do with them. */
+export function useWardrobe(store: Store, visible: boolean) {
+  const [cat, set] = useState(initial)
+  const [saved, remember] = useState<Profile | null>(null)
+  const [status, report] = useState<EditStatus>('loading')
+  const [reader] = useState(createProfileReader<Profile>)
+  const resume = useRef(false)
+  const busy = useRef(false)
+  const dirty = !!saved && !sameProfile(cat, saved)
+  useEffect(() => {
+    if (!visible) { resume.current = true; return }
+    // Defer a background refresh until the draft is saved or discarded.
+    if (status !== 'loading' && !(resume.current && canReload(status, dirty))) return
+    resume.current = false
+    void reader.refresh(store.read, result => {
+      if (saved && sameProfile(saved, result)) return
+      remember(result); set(result); report('ready')
+    }, () => { if (!saved) report('readError') })
+    return reader.invalidate
+  }, [visible, status, dirty, saved, store, reader])
+  function edit(patch: Partial<Profile>) {
+    reader.invalidate()
+    set(old => ({ ...old, ...patch })); report('ready')
+  }
+  async function save() {
+    if (!visible || !saved || !dirty || busy.current) return
+    const next = profile(cat)
+    const patch = Object.fromEntries(Object.entries(next).filter(([key, value]) => value !== saved[key as keyof Profile]))
+    if (!Object.keys(patch).length) { set(saved); return }
+    busy.current = true
+    report('saving')
+    try {
+      const updated = await store.write(patch)
+      remember(updated); set(updated); report('saved')
+    } catch { report('writeError') } finally { busy.current = false }
+  }
+  return {
+    cat, status, dirty, edit, save,
+    locked: !saved || status === 'saving',
+    error: status === 'readError' || status === 'writeError',
+    retry: () => report('loading'),
+    undo: () => { if (saved) edit(saved) },
+    shuffle: () => {
+      if (cat.pet === 'cat') return edit({ fur: pick(furs), eyes: pick(irises), pattern: pick(patterns), collar: pick(collars) })
+      if (cat.pet === 'fish') {
+        // Now and then a whale, and that one whole.
+        const [fishColor, fishAccent, fishTrim] = pick(fishPaints), fish = <T extends string>(items: readonly T[]) => pick(items.filter(item => !['whale', 'fluke', 'spout'].includes(item)))
+        const body = Math.random() < 1/6 ? wornBy(species.whale) : { fishBody: fish(fishBodies), fishTail: fish(fishTails), fishFin: fish(fishFins), fishExtra: fish(fishExtras) }
+        return edit({ ...body, fishEyes: pick(fishEyes), fishPattern: pick(fishPatterns), fishColor, fishAccent, fishTrim })
+      }
+      const dogFur = pick(dogFurs)
+      edit({ dogEars: pick(dogEars), dogTail: pick(dogTails), dogHair: pick(dogHairs), dogPattern: pick(dogPatterns), dogFur, dogAccent: pick(dogAccents.filter(color => color !== dogFur)), dogCollar: pick(collars) })
+    },
+  }
+}
+export type Wardrobe = ReturnType<typeof useWardrobe>

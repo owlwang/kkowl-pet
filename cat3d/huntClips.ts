@@ -1,0 +1,140 @@
+// Choreography for the cat's own hunts: stalking a mouse pointer, wiggling its rump,
+// bursting into a pounce, batting at what it caught and strolling back. Custom clips
+// are played on the stage's reaction slot and end naturally on their springs.
+import type { Clip } from './clips.ts'
+
+/** Lock eyes on the prey, drop low and hold still. `side` is mirrored by the stage. */
+export function stalkLock(): Clip {
+  return {
+    ms: 900,
+    pose: [[0, 'crouch'], [900, 'crouch']],
+    face: [[0, 'alert'], [160, 'focus'], [900, 'focus']],
+    head: [[0, 2, 1], [220, 5, 2, 3], [560, 4, 1, 2], [900, 4, 2, 2]],
+    ear: [[80, 18, .3], [260, 28, .4], [700, 24], [900, 26]],
+    otherEar: [[60, 10, .2], [220, 22, .3], [680, 18], [900, 22]],
+    tail: [[0, -12], [260, -18], [600, -10], [900, -14]],
+    swish: { at: 180, ms: 700, power: 4, hz: 8 },
+  }
+}
+
+/** A quiet step closer: one forepaw reaches ahead, the head peers after it. */
+export function stalkStep(step: number): Clip {
+  const leadPaw = step % 2 === 0
+  return {
+    ms: 520,
+    pose: [[0, 'crouch'], [520, 'crouch']],
+    face: [[0, 'focus'], [520, 'focus']],
+    head: [[0, 4, 2], [180, 6, 3, 4], [340, 5, 2, 3], [520, 5, 2, 3]],
+    ...(leadPaw
+      ? { paw: [[40, 4, -4], [220, 9, -9], [360, 7, -1], [500, 4, 0]], ear: [[60, 22], [300, 30], [520, 26]] }
+      : { otherPaw: [[40, 4, -4], [220, 9, -9], [360, 7, -1], [500, 4, 0]], otherEar: [[60, 20], [300, 28], [520, 24]] }),
+    tail: [[0, -14], [250, -6], [520, -12]],
+    swish: { at: 80, ms: 420, power: 5, hz: 9 },
+  }
+}
+
+/** The signature rump wiggle before a pounce: weight sinks onto the hind legs. */
+export function wiggleReady(): Clip {
+  return {
+    ms: 760,
+    pose: [[0, 'crouch'], [760, 'crouch']],
+    face: [[0, 'focus'], [480, 'wide'], [760, 'wide']],
+    back: [[0, 0, 0, 0, 1, 1], [220, 0, 0, 0, .96, 1.06], [480, 0, 0, 0, 1.03, .96], [700, 0, 0, 0, 1.08, .88], [760, 0, 0, 0, 1.08, .88]],
+    wag: { at: 40, ms: 660, power: 12, hz: 8 },
+    paw: [[80, 3, 0], [300, 5, -2], [600, 6, 0]],
+    otherPaw: [[100, 3, 0], [320, 5, -2], [620, 6, 0]],
+    pads: [[0, .3], [200, .7], [700, .8], [760, .8]],
+    ear: [[80, 26], [400, 32], [760, 34]],
+    otherEar: [[80, 24], [400, 30], [760, 32]],
+    tail: [[0, 10], [200, -22], [400, 18], [600, -18], [760, -8]],
+  }
+}
+
+/** Explosive take-off: leap, ears pinned back for speed, both forepaws striking ahead. */
+export function pounceFly(): Clip {
+  return {
+    ms: 560,
+    own: [0, 560],
+    lead: [[0, 0]],
+    turn: [[0, 46], [320, 54], [560, 36]],
+    pose: [[0, 'crouch'], [70, 'stand'], [300, 'catch'], [560, 'catch']],
+    hop: [[30, 360, 22]],
+    face: [[0, 'wide'], [420, 'wide'], [560, 'alert']],
+    head: [[0, 4, 2], [160, 6, -3, -4], [340, 6, -2, -3], [560, 4, 2, 0]],
+    paw: [[40, 8, -18], [160, 18, -32, 0, 0, 8], [300, 20, -28, 0, 0, 10], [460, 8, -8], [560, 4, -4]],
+    otherPaw: [[50, 7, -16], [170, 17, -30, 0, 0, 8], [310, 19, -27, 0, 0, 10], [470, 7, -8], [560, 3, -4]],
+    pads: [[0, .2], [90, .9], [380, .8], [520, .3], [560, .2]],
+    otherPads: [[0, .2], [90, .9], [380, .8], [520, .3], [560, .2]],
+    ear: [[40, 8], [120, -28, .4], [340, -24], [560, -10]],
+    otherEar: [[40, 8], [120, -26, .4], [340, -22], [560, -10]],
+    tail: [[0, -10], [120, 24], [300, 16], [560, 4]],
+  }
+}
+
+/** Touchdown: body sinks over the caught spot, rump settles, paws pin down. */
+export function landHold(): Clip {
+  return {
+    ms: 520,
+    pose: [[0, 'catch'], [380, 'crouch'], [520, 'crouch']],
+    back: [[0, 0, 0, 0, 1.1, .86], [170, 0, 0, 0, .97, 1.04], [340, 0, 0, 0, 1.02, .98], [520, 0, 0, 0, 1, 1]],
+    face: [[0, 'wide'], [200, 'focus'], [520, 'focus']],
+    paw: [[0, 5, -8], [120, 2, 0], [320, 3, -2], [520, 2, 0]],
+    otherPaw: [[0, 4, -8], [120, 2, 0], [320, 3, -2], [520, 2, 0]],
+    pads: [[0, .9], [300, .7], [520, .5]],
+    tail: [[0, 18], [220, 4], [520, -6]],
+  }
+}
+
+/** Batting at the pinned prey: alternating soft pats. */
+export function batPrey(round: number): Clip {
+  const first = round % 2 === 0
+  return {
+    ms: 780,
+    pose: [[0, 'crouch'], [780, 'crouch']],
+    face: [[0, 'focus'], [600, 'smile'], [780, 'soft']],
+    ...(first
+      ? { paw: [[40, 5, -6], [200, 13, -18, 0, 0, 4], [340, 12, -2], [480, 12, -15, 0, 0, 4], [620, 6, -2], [780, 3, 0]] }
+      : { otherPaw: [[40, 5, -6], [200, 13, -18, 0, 0, 4], [340, 12, -2], [480, 12, -15, 0, 0, 4], [620, 6, -2], [780, 3, 0]] }),
+    head: [[0, 3, 5], [240, 4, 7, 2], [480, 3, 5], [780, 3, 4]],
+    tail: [[0, -8], [260, 8], [520, -10], [780, 0]],
+    charm: [200, .6],
+  }
+}
+
+/**
+ * Deep front-down cat stretch: sink the chest into bow, reach both forepaws well ahead,
+ * close eyes in bliss with a tiny tongue peek and high tail, hold, then rise and sit back.
+ */
+export function deepStretch(): Clip {
+  return {
+    ms: 3000,
+    own: [0, 2800],
+    turn: [[0, -28], [460, -40], [2040, -40], [2760, 0]],
+    pose: [[0, 'sit'], [220, 'crouch'], [480, 'bow'], [2040, 'bow'], [2360, 'stand'], [2720, 'sit']],
+    face: [[0, 'soft'], [380, 'squint'], [620, 'rest'], [1950, 'rest'], [2180, 'squint'], [2520, 'soft']],
+    tongue: [[760, -1], [1240, 0]],
+    paw: [[0, 0, 0], [360, 2, 0, 0, 0, 4], [540, 3, 0, 0, 0, 13], [2040, 3, 0, 0, 0, 14], [2280, 1, 0, 0, 0, 3], [2680, 0, 0, 0, 0, 0]],
+    otherPaw: [[30, 0, 0], [390, 2, 0, 0, 0, 4], [570, 3, 0, 0, 0, 13], [2060, 3, 0, 0, 0, 14], [2300, 1, 0, 0, 0, 3], [2700, 0, 0, 0, 0, 0]],
+    pads: [[0, .2], [560, .6], [1960, .5], [2500, 0]],
+    head: [[0, 0, 1], [480, 1, -2, 2, 0, 10], [900, 1, -4, 0, 0, 15], [1800, 1, -4, 0, 0, 15], [2160, 0, -2, 2, 0, 4], [2720, 0, 0]],
+    back: [[350, 0, 0], [560, 0, 0, 0, .97, 1.06], [1500, 0, 0, 0, .96, 1.05], [2040, 0, 0, 0, 1, 1], [2380, 0, 0, 0, 1.03, .97], [2820, 0, 0]],
+    raise: [[100, 0], [450, 1], [2100, 1], [2560, 0]],
+    tail: [[0, 0], [600, -8], [1150, 8], [1700, -6], [2260, 0]],
+    charm: [540, .8],
+  }
+}
+
+/** Relaxed walk back to its own perch. */
+export function walkHome(): Clip {
+  return {
+    ms: 1100,
+    own: [0, 950],
+    pose: [[0, 'stand'], [780, 'stand'], [1100, 'sit']],
+    face: [[0, 'alert'], [700, 'open'], [1100, 'soft']],
+    head: [[0, 2, 1], [250, 3, 2], [500, 2, 0], [780, 3, 1], [1100, 0, 0]],
+    tail: [[0, 6], [260, 16], [520, 8], [780, 14], [1100, 4]],
+    raise: [[0, .3], [700, .5], [1100, 0]],
+    ear: [[0, 8], [400, 4], [1100, 0]],
+    otherEar: [[0, 8], [400, 4], [1100, 0]],
+  }
+}

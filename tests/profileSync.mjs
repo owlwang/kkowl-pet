@@ -1,0 +1,78 @@
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { dogEars, dogHairs, dogPatterns, dogTails, fishBodies, fishExtras, fishEyes, fishFins, fishPatterns, fishTails, initial, presets, profile } from '../profile.ts'
+import { canReload, createProfileReader, sameAppearance, sameProfile } from '../profileSync.ts'
+
+test('a rename needs no SVG update, but each visual field does', () => {
+  assert(sameAppearance(initial, { ...initial }))
+  assert(sameAppearance(initial, { ...initial, nickname: '团子' }))
+  for (const [key, value] of Object.entries(presets[1])) {
+    assert(!sameAppearance(initial, { ...initial, [key]: value }), key)
+  }
+})
+
+test('a late read cannot block, overwrite or unlock a newer read', async () => {
+  for (const oldFirst of [true, false]) {
+    const reader = createProfileReader()
+    const old = Promise.withResolvers(), fresh = Promise.withResolvers()
+    const applied = []
+    const apply = value => applied.push(value.nickname)
+    const first = reader.refresh(() => old.promise, apply)
+    reader.invalidate()
+    const second = reader.refresh(() => fresh.promise, apply)
+    const finishOld = async () => { old.resolve(initial); await first }
+    if (oldFirst) {
+      await finishOld()
+      let extraReads = 0
+      await reader.refresh(async () => { extraReads++; return initial }, apply)
+      assert.equal(extraReads, 0)
+    }
+    fresh.resolve({ ...initial, nickname: '团子' })
+    await second
+    if (!oldFirst) await finishOld()
+    assert.deepEqual(applied, ['团子'])
+  }
+})
+
+test('editing, hiding or disposing invalidates pending success and failure callbacks', async () => {
+  const reader = createProfileReader()
+  for (const outcome of ['resolve', 'reject']) {
+    const request = Promise.withResolvers()
+    const pending = reader.refresh(() => request.promise, assert.fail, assert.fail)
+    reader.invalidate()
+    request[outcome](initial)
+    await pending
+  }
+})
+
+test('a failed read leaves the next attempt available', async () => {
+  const reader = createProfileReader()
+  const events = []
+  await reader.refresh(async () => { throw Error() }, assert.fail, () => events.push('retry'))
+  await reader.refresh(async () => initial, result => events.push(result))
+  assert.deepEqual(events, ['retry', initial])
+})
+
+test('background sync only runs for clean drafts, preserving pending saves and retries', () => {
+  for (const status of ['ready', 'saved']) {
+    assert(canReload(status, false))
+    assert(!canReload(status, true))
+  }
+  for (const status of ['saving', 'writeError', 'readError', 'loading']) {
+    assert(!canReload(status, false))
+    assert(!canReload(status, true))
+  }
+})
+
+test('the pet, the dog and the fish', () => {
+  assert.deepEqual(profile({}), initial)
+  assert.equal(profile({}).pet, 'cat')
+  assert(sameProfile(initial, { ...initial })); for (const [key, value] of [['nickname', 'x'], ['pet', 'dog'], ['dogName', 'x'], ['dogEars', 'round'], ['dogTail', 'curl'], ['dogFur', '#000000'], ['dogCollar', 'bow'], ['pet', 'fish'], ['fishName', 'x'], ['fishBody', 'whale'], ['fishFin', 'none'], ['fishEyes', 'lazy'], ['fishColor', '#000000']]) assert(!sameProfile(initial, { ...initial, [key]: value }), key)
+  const odd = profile({ pet: 'bird', dogEars: 'toString', dogTail: 'brush', dogHair: 'fringe', dogPattern: 'plaid', dogFur: 'red', dogAccent: 7, dogCollar: 1, dogName: ' a\nb ', fishBody: 'shark', fishEyes: 'three', fishTail: 7, fishFin: 'toString', fishExtra: 'legs', fishPattern: 'plaid', fishColor: 'blue', fishAccent: null, fishTrim: '#12', fishName: ' c\td ' })
+  assert.deepEqual(odd, { ...initial, dogName: 'a b', fishName: 'c d' })
+  const { dogEars: ears, dogTail: tail, dogHair: hair, dogPattern: pattern, ...rest } = JSON.parse(readFileSync(new URL('../ghost.json', import.meta.url))).tools[0].parameters.properties.patch.properties
+  assert.deepEqual([ears.enum, tail.enum, hair.enum, pattern.enum], [dogEars, dogTails, dogHairs, dogPatterns])
+  assert.deepEqual(['fishBody', 'fishEyes', 'fishTail', 'fishFin', 'fishExtra', 'fishPattern'].map(key => rest[key].enum), [fishBodies, fishEyes, fishTails, fishFins, fishExtras, fishPatterns])
+  assert.deepEqual(Object.keys(rest).filter(key => key.startsWith('fish')).sort(), Object.keys(initial).filter(key => key.startsWith('fish')).sort())
+})
