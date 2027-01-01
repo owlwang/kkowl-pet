@@ -4,9 +4,7 @@
       "pageTitle": "装扮与取名",
       "name": "名字",
       "placeholder": "还没取名",
-      "choose": "预设",
       "fur": "毛色",
-      "pattern": "花纹",
       "eyes": "眼睛",
       "collar": "项圈",
       "custom": "自选颜色",
@@ -17,152 +15,40 @@
       "undo": "撤销",
       "cat": "小猫互动预览",
       "turn": "左右拖动转圈，向上拖提起来",
-      "random": "随机搭配",
       "retry": "重试",
       "loading": "读取中…",
       "preview": "本地预览",
       "readError": "未能读取设置，请重试",
       "writeError": "保存失败，已保留修改",
       "connectionError": "无法连接 Cindy。",
-      "offline": "Cindy Pet 暂时离线",
-      "openSettings": "请从插件页打开",
       "unsupportedLocal": "Cindy 0.1.180 暂不支持聊天宠物",
       "unsupportedComposer": "聊天宠物需要支持该功能的桌面版及授权",
       "hexColor": "十六进制颜色",
       "hue": "色相",
       "saturation": "饱和度",
       "lightness": "明度",
-      "presets": [
-        "黑猫",
-        "橘猫",
-        "白猫",
-        "奶牛猫",
-        "三花猫",
-        "重点色猫"
-      ],
-      "patterns": [
-        "纯色",
-        "虎斑",
-        "奶牛",
-        "三花",
-        "重点色"
-      ],
       "collars": [
         "不戴",
         "铃铛",
         "领结",
         "围巾"
       ],
-      "pet": "宠物",
-      "pets": [
-        "小猫",
-        "小狗",
-        "小鱼"
-      ],
-      "dog": "小狗互动预览",
-      "ears": "耳朵",
-      "earKinds": [
-        "大垂耳",
-        "长垂耳",
-        "小折耳",
-        "卷毛耳",
-        "半折耳",
-        "小立耳",
-        "大立耳",
-        "圆耳"
-      ],
-      "dogPatterns": [
-        "纯色",
-        "眼圈",
-        "白脸",
-        "白鼻梁",
-        "花嘴",
-        "花背",
-        "斑点",
-        "大花"
-      ],
-      "hair": "头发",
-      "hairs": [
-        "短毛",
-        "蓬蓬头",
-        "呆毛"
-      ],
-      "accent": "耳朵和花斑的颜色",
-      "tail": "尾巴",
-      "tails": [
-        "短尾",
-        "细尾",
-        "卷尾",
-        "绒球尾",
-        "大蓬尾"
-      ],
-      "fish": "小鱼互动预览",
-      "fishPresets": [
-        "金鱼",
-        "小丑鱼",
-        "斗鱼",
-        "神仙鱼",
-        "锦鲤",
-        "河豚",
-        "蓝鲸"
-      ],
-      "shape": "体型",
-      "shapes": [
-        "圆滚滚",
-        "椭圆",
-        "扁高",
-        "修长",
-        "鲸鱼"
-      ],
-      "fishTails": [
-        "小圆尾",
-        "分叉尾",
-        "双层裙尾",
-        "大纱尾",
-        "鲸尾"
-      ],
-      "fin": "背鳍",
-      "fins": [
-        "小圆鳍",
-        "高帆",
-        "波浪",
-        "尖刺",
-        "没有"
-      ],
-      "extra": "特征",
-      "extras": [
-        "没有",
-        "胡须",
-        "小刺",
-        "喷水"
-      ],
-      "fishPatterns": [
-        "纯色",
-        "肚皮",
-        "条纹",
-        "花脸",
-        "锦鲤块",
-        "圆点",
-        "前后双色",
-        "双色背"
-      ],
-      "bodyColor": "身体颜色",
-      "marks": "花纹颜色",
-      "edges": "鳍边颜色",
-      "fishEyes": [
-        "大圆眼",
-        "小圆眼",
-        "慵懒眼"
-      ],
-      "size": "尺寸"
+      "size": "尺寸",
+      "ruffSize": "围脖大小",
+      "ruffThick": "毛的厚度",
+      "openSettings": "请从插件页打开",
+      "offline": "Cindy Pet 暂时离线",
+      "strollDist": "踱步距离",
+      "pupilSize": "瞳孔大小",
+      "bodyLength": "身长"
     },
     "manifest": {
       "name": "kkowl pet",
-      "description": "在聊天输入框旁养一只蓝眼睛重点色猫（布偶重点色、暹罗、西森涅瓦色同款），可换毛色装扮和取名。",
-      "whenToUse": "当用户想要蓝眼睛重点色猫当聊天宠物（重点色布偶、暹罗、重点色西伯利亚森林猫/涅瓦色同款外观），或想换毛色、花纹、眼睛、项圈和名字时使用。",
+      "description": "在聊天输入框旁养一只 Cookie——蓝眼睛重点色长毛猫，带云朵大围脖（大小与毛的厚度可调）、扑鼠标、伸懒腰和优雅踱步。",
+      "whenToUse": "当用户想养一只蓝眼睛重点色长毛猫桌宠（Cookie），或想调整它的围脖大小、毛厚度、尺寸、毛色、项圈和名字时使用。",
       "tools": {
         "pet_profile": {
-          "description": "读取或保存本实例的宠物（小猫、小狗或小鱼）、装扮、名字、落点，以及上次早安伸懒腰的日期，供宠物及装扮页面使用。"
+          "description": "读取或保存 Cookie 的设置（名字、尺寸、围脖大小与毛的厚度、毛色、眼睛、项圈、落点和早安日期），供宠物及设置页面使用。"
         }
       }
     }
@@ -172,9 +58,7 @@
       "pageTitle": "裝扮與取名",
       "name": "名字",
       "placeholder": "尚未命名",
-      "choose": "預設",
       "fur": "毛色",
-      "pattern": "花紋",
       "eyes": "眼睛",
       "collar": "項圈",
       "custom": "自選顏色",
@@ -185,152 +69,40 @@
       "undo": "復原",
       "cat": "小貓互動預覽",
       "turn": "左右拖曳轉圈，向上拖提起來",
-      "random": "隨機搭配",
       "retry": "重試",
       "loading": "讀取中…",
       "preview": "本機預覽",
       "readError": "無法讀取設定，請重試",
       "writeError": "儲存失敗，已保留變更",
       "connectionError": "無法連線 Cindy。",
-      "offline": "Cindy Pet 暫時離線",
-      "openSettings": "請從插件頁開啟",
       "unsupportedLocal": "Cindy 0.1.180 目前不支援聊天寵物",
       "unsupportedComposer": "聊天寵物需要支援此功能的桌面版及授權",
       "hexColor": "十六進位顏色",
       "hue": "色相",
       "saturation": "飽和度",
       "lightness": "明度",
-      "presets": [
-        "黑貓",
-        "橘貓",
-        "白貓",
-        "乳牛貓",
-        "三花貓",
-        "重點色貓"
-      ],
-      "patterns": [
-        "純色",
-        "虎斑",
-        "乳牛",
-        "三花",
-        "重點色"
-      ],
       "collars": [
         "不戴",
         "鈴鐺",
         "蝴蝶結",
         "圍巾"
       ],
-      "pet": "寵物",
-      "pets": [
-        "小貓",
-        "小狗",
-        "小魚"
-      ],
-      "dog": "小狗互動預覽",
-      "ears": "耳朵",
-      "earKinds": [
-        "大垂耳",
-        "長垂耳",
-        "小摺耳",
-        "捲毛耳",
-        "半摺耳",
-        "小立耳",
-        "大立耳",
-        "圓耳"
-      ],
-      "dogPatterns": [
-        "純色",
-        "眼圈",
-        "白臉",
-        "白鼻梁",
-        "花嘴",
-        "花背",
-        "斑點",
-        "大花"
-      ],
-      "hair": "頭髮",
-      "hairs": [
-        "短毛",
-        "蓬蓬頭",
-        "呆毛"
-      ],
-      "accent": "耳朵和花斑的顏色",
-      "tail": "尾巴",
-      "tails": [
-        "短尾",
-        "細尾",
-        "捲尾",
-        "絨球尾",
-        "大蓬尾"
-      ],
-      "fish": "小魚互動預覽",
-      "fishPresets": [
-        "金魚",
-        "小丑魚",
-        "鬥魚",
-        "神仙魚",
-        "錦鯉",
-        "河豚",
-        "藍鯨"
-      ],
-      "shape": "體型",
-      "shapes": [
-        "圓滾滾",
-        "橢圓",
-        "扁高",
-        "修長",
-        "鯨魚"
-      ],
-      "fishTails": [
-        "小圓尾",
-        "分叉尾",
-        "雙層裙尾",
-        "大紗尾",
-        "鯨尾"
-      ],
-      "fin": "背鰭",
-      "fins": [
-        "小圓鰭",
-        "高帆",
-        "波浪",
-        "尖刺",
-        "沒有"
-      ],
-      "extra": "特徵",
-      "extras": [
-        "沒有",
-        "鬍鬚",
-        "小刺",
-        "噴水"
-      ],
-      "fishPatterns": [
-        "純色",
-        "肚皮",
-        "條紋",
-        "花臉",
-        "錦鯉塊",
-        "圓點",
-        "前後雙色",
-        "雙色背"
-      ],
-      "bodyColor": "身體顏色",
-      "marks": "花紋顏色",
-      "edges": "鰭邊顏色",
-      "fishEyes": [
-        "大圓眼",
-        "小圓眼",
-        "慵懶眼"
-      ],
-      "size": "尺寸"
+      "size": "尺寸",
+      "ruffSize": "圍脖大小",
+      "ruffThick": "毛的厚度",
+      "openSettings": "請從插件頁開啟",
+      "offline": "Cindy Pet 暫時離線",
+      "strollDist": "踱步距離",
+      "pupilSize": "瞳孔大小",
+      "bodyLength": "身長"
     },
     "manifest": {
       "name": "Cindy Pet",
-      "description": "在插件詳情裡挑小貓、小狗或小魚，裝扮和取名，並在支援的聊天輸入框上陪伴。",
-      "whenToUse": "當使用者想把聊天寵物換成小貓、小狗或小魚，或替牠更換毛色、耳朵、尾巴、頭髮、花紋、眼睛、項圈、體型、魚鰭、名字時使用。",
+      "description": "在聊天輸入框旁養一隻 Cookie——藍眼睛重點色長毛貓，帶雲朵大圍脖（大小與毛的厚度可調）、撲滑鼠、伸懶腰和優雅踱步。",
+      "whenToUse": "當用戶想養一隻藍眼睛重點色長毛貓桌寵（Cookie），或想調整它的圍脖大小、毛厚度、尺寸、毛色、項圈和名字時使用。",
       "tools": {
         "pet_profile": {
-          "description": "讀取或儲存此實例的寵物（小貓、小狗或小魚）、裝扮、名字、落點，以及上次早安伸懶腰的日期，供寵物及裝扮頁面使用。"
+          "description": "Read or save Cookie’s settings (nickname, size, ruff size and fur thickness, coat tint, eyes, collar, perch position and morning stretch date)."
         }
       }
     }
@@ -340,9 +112,7 @@
       "pageTitle": "Customize your pet",
       "name": "Name",
       "placeholder": "No name yet",
-      "choose": "Presets",
       "fur": "Coat",
-      "pattern": "Pattern",
       "eyes": "Eyes",
       "collar": "Collar",
       "custom": "Custom color",
@@ -353,152 +123,40 @@
       "undo": "Undo",
       "cat": "Interactive cat preview",
       "turn": "Drag sideways to turn, upwards to lift",
-      "random": "Shuffle",
       "retry": "Retry",
       "loading": "Loading…",
       "preview": "Local preview",
       "readError": "Cannot load settings. Try again",
       "writeError": "Save failed. Edits kept",
       "connectionError": "Could not connect to Cindy.",
-      "offline": "Cindy Pet is temporarily offline",
-      "openSettings": "Open it from the plugin page",
       "unsupportedLocal": "Chat pets are unavailable in Cindy 0.1.180",
       "unsupportedComposer": "Chat pets require desktop support and approval",
       "hexColor": "Hex color",
       "hue": "Hue",
       "saturation": "Saturation",
       "lightness": "Lightness",
-      "presets": [
-        "Black",
-        "Ginger",
-        "White",
-        "Tuxedo",
-        "Calico",
-        "Colorpoint"
-      ],
-      "patterns": [
-        "Solid",
-        "Tabby",
-        "Bib",
-        "Calico",
-        "Pointed"
-      ],
       "collars": [
         "None",
         "Bell",
         "Bow",
         "Scarf"
       ],
-      "pet": "Pet",
-      "pets": [
-        "Cat",
-        "Dog",
-        "Fish"
-      ],
-      "dog": "Interactive dog preview",
-      "ears": "Ears",
-      "earKinds": [
-        "Floppy",
-        "Long",
-        "Small fold",
-        "Curly",
-        "Tipped",
-        "Pointy",
-        "Tall",
-        "Round"
-      ],
-      "dogPatterns": [
-        "Solid",
-        "Eye patch",
-        "White face",
-        "Blaze",
-        "Muzzle",
-        "Saddle",
-        "Spots",
-        "Patches"
-      ],
-      "hair": "Hair",
-      "hairs": [
-        "Short",
-        "Curls",
-        "Cowlick"
-      ],
-      "accent": "Ears and markings",
-      "tail": "Tail",
-      "tails": [
-        "Short",
-        "Thin",
-        "Curly",
-        "Pompom",
-        "Fluffy"
-      ],
-      "fish": "Interactive fish preview",
-      "fishPresets": [
-        "Goldfish",
-        "Clownfish",
-        "Betta",
-        "Angelfish",
-        "Koi",
-        "Puffer",
-        "Blue whale"
-      ],
-      "shape": "Body",
-      "shapes": [
-        "Round",
-        "Oval",
-        "Tall",
-        "Slim",
-        "Whale"
-      ],
-      "fishTails": [
-        "Round",
-        "Forked",
-        "Skirt",
-        "Veil",
-        "Fluke"
-      ],
-      "fin": "Back fin",
-      "fins": [
-        "Small",
-        "Sail",
-        "Wavy",
-        "Spiky",
-        "None"
-      ],
-      "extra": "Special",
-      "extras": [
-        "None",
-        "Whiskers",
-        "Spines",
-        "Spout"
-      ],
-      "fishPatterns": [
-        "Solid",
-        "Belly",
-        "Bands",
-        "Mask",
-        "Koi",
-        "Spots",
-        "Halves",
-        "Back"
-      ],
-      "bodyColor": "Body color",
-      "marks": "Markings",
-      "edges": "Fin edges",
-      "fishEyes": [
-        "Big",
-        "Small",
-        "Sleepy"
-      ],
-      "size": "Size"
+      "size": "Size",
+      "ruffSize": "Ruff size",
+      "ruffThick": "Fur thickness",
+      "openSettings": "Open it from the plugin page",
+      "offline": "Cindy Pet is temporarily offline",
+      "strollDist": "Stroll distance",
+      "pupilSize": "Pupil size",
+      "bodyLength": "Body length"
     },
     "manifest": {
       "name": "kkowl pet",
-      "description": "Keep a blue-eyed colorpoint cat beside your chat composer, with customizable coat, eyes, collar and name.",
-      "whenToUse": "When the user wants a blue-eyed colorpoint cat (shared look of colorpoint ragdoll, Siamese and pointed Siberian / Neva cats) as a chat pet, or wants to customize its fur, pattern, eyes, collar or name.",
+      "description": "Keep Cookie, a blue-eyed colorpoint longhair cat, by your chat input — with an adjustable fluffy cloud ruff (size and fur thickness), pounce, stretch and gentle strolls.",
+      "whenToUse": "When the user wants Cookie, a blue-eyed colorpoint longhair desktop cat, or wants to adjust its ruff size, fur thickness, size, coat tint, collar or name.",
       "tools": {
         "pet_profile": {
-          "description": "Read or save this instance’s pet (cat, dog or fish), its appearance, name, perch position, and the date of its last morning stretch for the pet and wardrobe pages."
+          "description": "Read or save Cookie’s settings (nickname, size, ruff size and fur thickness, coat tint, eyes, collar, perch position and morning stretch date)."
         }
       }
     }
@@ -508,9 +166,7 @@
       "pageTitle": "ペットをカスタマイズ",
       "name": "名前",
       "placeholder": "まだ名前がありません",
-      "choose": "プリセット",
       "fur": "毛色",
-      "pattern": "模様",
       "eyes": "目",
       "collar": "首輪",
       "custom": "カスタムカラー",
@@ -521,152 +177,40 @@
       "undo": "元に戻す",
       "cat": "猫のインタラクティブプレビュー",
       "turn": "左右にドラッグで回転、上に引くと持ち上げ",
-      "random": "ランダム",
       "retry": "再試行",
       "loading": "読み込み中…",
       "preview": "ローカルプレビュー",
       "readError": "設定を読み込めません。再試行してください",
       "writeError": "保存に失敗しました。変更は保持されています",
       "connectionError": "Cindy に接続できません。",
-      "offline": "Cindy Pet は一時的にオフラインです",
-      "openSettings": "プラグインページから開いてください",
       "unsupportedLocal": "Cindy 0.1.180 ではチャットペットを利用できません",
       "unsupportedComposer": "チャットペットには対応デスクトップ版と承認が必要です",
       "hexColor": "16進数カラー",
       "hue": "色相",
       "saturation": "彩度",
       "lightness": "明度",
-      "presets": [
-        "黒猫",
-        "茶トラ",
-        "白猫",
-        "ハチワレ",
-        "三毛猫",
-        "ポイント"
-      ],
-      "patterns": [
-        "単色",
-        "トラ柄",
-        "ハチワレ",
-        "三毛",
-        "ポイント"
-      ],
       "collars": [
         "なし",
         "鈴",
         "蝶ネクタイ",
         "スカーフ"
       ],
-      "pet": "ペット",
-      "pets": [
-        "猫",
-        "犬",
-        "魚"
-      ],
-      "dog": "犬のインタラクティブプレビュー",
-      "ears": "耳",
-      "earKinds": [
-        "たれ耳",
-        "長いたれ耳",
-        "折れ耳",
-        "巻き毛耳",
-        "半折れ耳",
-        "立ち耳",
-        "大立ち耳",
-        "丸耳"
-      ],
-      "dogPatterns": [
-        "単色",
-        "目のまわり",
-        "白い顔",
-        "白い鼻筋",
-        "口もと",
-        "背中",
-        "水玉",
-        "ぶち"
-      ],
-      "hair": "髪型",
-      "hairs": [
-        "短毛",
-        "くるくる",
-        "アホ毛"
-      ],
-      "accent": "耳と模様の色",
-      "tail": "しっぽ",
-      "tails": [
-        "短め",
-        "細長",
-        "巻き尾",
-        "ポンポン",
-        "ふさふさ"
-      ],
-      "fish": "魚のインタラクティブプレビュー",
-      "fishPresets": [
-        "金魚",
-        "クマノミ",
-        "ベタ",
-        "エンゼル",
-        "錦鯉",
-        "フグ",
-        "シロナガス"
-      ],
-      "shape": "体型",
-      "shapes": [
-        "まんまる",
-        "だ円",
-        "縦長",
-        "細長",
-        "クジラ"
-      ],
-      "fishTails": [
-        "丸尾",
-        "二股",
-        "フリル",
-        "ベール",
-        "クジラ"
-      ],
-      "fin": "背びれ",
-      "fins": [
-        "小さめ",
-        "帆",
-        "波形",
-        "とげ",
-        "なし"
-      ],
-      "extra": "特徴",
-      "extras": [
-        "なし",
-        "ひげ",
-        "とげ",
-        "潮吹き"
-      ],
-      "fishPatterns": [
-        "単色",
-        "おなか",
-        "しま",
-        "顔",
-        "錦鯉",
-        "水玉",
-        "前後",
-        "背中"
-      ],
-      "bodyColor": "体の色",
-      "marks": "模様の色",
-      "edges": "ひれの縁の色",
-      "fishEyes": [
-        "大きい",
-        "小さい",
-        "ねむそう"
-      ],
-      "size": "大きさ"
+      "size": "大きさ",
+      "ruffSize": "襟毛の大きさ",
+      "ruffThick": "襟毛の厚み",
+      "openSettings": "プラグインページから開いてください",
+      "offline": "Cindy Pet は一時的にオフラインです",
+      "strollDist": "お散歩の距離",
+      "pupilSize": "瞳孔の大きさ",
+      "bodyLength": "体の長さ"
     },
     "manifest": {
       "name": "kkowl pet",
-      "description": "チャット入力欄のそばで、青い目のポイントカラーの猫（ラグドール・シャム・ネヴァ色共通の毛色）を飼えます。",
-      "whenToUse": "シャム猫・ポイントラグドール・重点色シベリア猫（ネヴァ色）と同じ見た目の青い目のポイントカラー猫をチャットペットにしたい時、毛色・模様・目・首輪・名前を変えたい時に使います。",
+      "description": "チャット入力欄のそばで、ブルーアイのカラーポイント長毛猫「Cookie」を飼おう。サイズと毛の厚みを変えられるふわふわ襟毛、じゃれつき・伸び・お散歩つき。",
+      "whenToUse": "ブルーアイのカラーポイント長毛猫デスクトップペット「Cookie」を飼いたい時、襟毛の大きさ・毛の厚み・サイズ・毛色・首輪・名前を調整したい時に使います。",
       "tools": {
         "pet_profile": {
-          "description": "このインスタンスのペット（猫、犬または魚）の外見、名前、配置位置、最後に朝の伸びをした日付を、ペットと着せ替えページ用に読み取り・保存します。"
+          "description": "Read or save Cookie’s settings (nickname, size, ruff size and fur thickness, coat tint, eyes, collar, perch position and morning stretch date)."
         }
       }
     }
@@ -676,9 +220,7 @@
       "pageTitle": "펫 꾸미기",
       "name": "이름",
       "placeholder": "아직 이름이 없습니다",
-      "choose": "프리셋",
       "fur": "털 색",
-      "pattern": "무늬",
       "eyes": "눈",
       "collar": "목걸이",
       "custom": "사용자 지정 색상",
@@ -689,152 +231,40 @@
       "undo": "되돌리기",
       "cat": "고양이 인터랙티브 미리보기",
       "turn": "좌우로 끌면 회전, 위로 끌면 들어 올리기",
-      "random": "무작위 조합",
       "retry": "다시 시도",
       "loading": "불러오는 중…",
       "preview": "로컬 미리보기",
       "readError": "설정을 불러오지 못했습니다. 다시 시도하세요",
       "writeError": "저장하지 못했습니다. 변경 내용은 유지됩니다",
       "connectionError": "Cindy에 연결할 수 없습니다.",
-      "offline": "Cindy Pet가 일시적으로 오프라인입니다",
-      "openSettings": "플러그인 페이지에서 열어 주세요",
       "unsupportedLocal": "Cindy 0.1.180에서는 채팅 펫을 사용할 수 없습니다",
       "unsupportedComposer": "채팅 펫에는 지원되는 데스크톱 버전과 승인이 필요합니다",
       "hexColor": "16진수 색상",
       "hue": "색조",
       "saturation": "채도",
       "lightness": "명도",
-      "presets": [
-        "검은 고양이",
-        "주황 고양이",
-        "흰 고양이",
-        "턱시도 고양이",
-        "삼색 고양이",
-        "포인트"
-      ],
-      "patterns": [
-        "단색",
-        "줄무늬",
-        "턱시도",
-        "삼색",
-        "포인트"
-      ],
       "collars": [
         "없음",
         "방울",
         "리본",
         "스카프"
       ],
-      "pet": "펫",
-      "pets": [
-        "고양이",
-        "강아지",
-        "물고기"
-      ],
-      "dog": "강아지 인터랙티브 미리보기",
-      "ears": "귀",
-      "earKinds": [
-        "늘어진 귀",
-        "긴 귀",
-        "작게 접힌 귀",
-        "곱슬 귀",
-        "반 접힌 귀",
-        "작은 선 귀",
-        "큰 선 귀",
-        "둥근 귀"
-      ],
-      "dogPatterns": [
-        "단색",
-        "눈 얼룩",
-        "흰 얼굴",
-        "흰 콧등",
-        "입 주변",
-        "등 무늬",
-        "점박이",
-        "큰 얼룩"
-      ],
-      "hair": "머리털",
-      "hairs": [
-        "짧은 털",
-        "곱슬",
-        "바보털"
-      ],
-      "accent": "귀와 무늬 색",
-      "tail": "꼬리",
-      "tails": [
-        "짧은",
-        "가는",
-        "말린",
-        "방울",
-        "풍성한"
-      ],
-      "fish": "물고기 인터랙티브 미리보기",
-      "fishPresets": [
-        "금붕어",
-        "흰동가리",
-        "베타",
-        "에인절",
-        "비단잉어",
-        "복어",
-        "대왕고래"
-      ],
-      "shape": "체형",
-      "shapes": [
-        "동글",
-        "타원",
-        "높은",
-        "날씬",
-        "고래"
-      ],
-      "fishTails": [
-        "둥근",
-        "갈래",
-        "치마",
-        "베일",
-        "고래"
-      ],
-      "fin": "등지느러미",
-      "fins": [
-        "작은",
-        "돛",
-        "물결",
-        "가시",
-        "없음"
-      ],
-      "extra": "특징",
-      "extras": [
-        "없음",
-        "수염",
-        "가시",
-        "물뿜기"
-      ],
-      "fishPatterns": [
-        "단색",
-        "배",
-        "줄무늬",
-        "얼굴",
-        "비단잉어",
-        "점박이",
-        "앞뒤",
-        "등"
-      ],
-      "bodyColor": "몸 색",
-      "marks": "무늬 색",
-      "edges": "지느러미 끝 색",
-      "fishEyes": [
-        "큰 눈",
-        "작은 눈",
-        "졸린 눈"
-      ],
-      "size": "크기"
+      "size": "크기",
+      "ruffSize": "목 털 크기",
+      "ruffThick": "목 털 두께",
+      "openSettings": "플러그인 페이지에서 열어 주세요",
+      "offline": "Cindy Pet가 일시적으로 오프라인입니다",
+      "strollDist": "산책 거리",
+      "pupilSize": "동공 크기",
+      "bodyLength": "몸 길이"
     },
     "manifest": {
       "name": "kkowl pet",
-      "description": "채팅 입력창 곁에 파란 눈의 포인트 컬러 고양이(래그돌·샴·네바 마스칼라드 공통 외형)를 키울 수 있어요.",
-      "whenToUse": "포인트 래그돌, 샴, 포인트 시베리아 고양이(네바)와 같은 파란 눈 포인트 컬러 외형을 채팅 펫으로 쓰거나 털색·무늬·눈·목걸이·이름을 바꿀 때 사용합니다.",
+      "description": "채팅 입력창 곁에서 파란 눈의 컬러포인트 장모묘 Cookie를 키우세요. 크기와 털 두께를 조절할 수 있는 폭신한 목 털, 뛰어들기, 기지개, 산책을 갖추었습니다.",
+      "whenToUse": "파란 눈 컬러포인트 장모 고양이 데스크톱 펫 Cookie를 키우거나 목 털 크기, 털 두께, 크기, 털색, 목줄, 이름을 바꾸고 싶을 때 사용합니다.",
       "tools": {
         "pet_profile": {
-          "description": "이 인스턴스의 펫(고양이, 강아지 또는 물고기) 외형, 이름, 위치와 마지막 아침 기지개 날짜를 펫과 꾸미기 페이지용으로 읽고 저장합니다."
+          "description": "Read or save Cookie’s settings (nickname, size, ruff size and fur thickness, coat tint, eyes, collar, perch position and morning stretch date)."
         }
       }
     }
@@ -844,9 +274,7 @@
       "pageTitle": "Personaliza tu mascota",
       "name": "Nombre",
       "placeholder": "Aún no tiene nombre",
-      "choose": "Preajustes",
       "fur": "Pelaje",
-      "pattern": "Patrón",
       "eyes": "Ojos",
       "collar": "Collar",
       "custom": "Color personalizado",
@@ -857,152 +285,40 @@
       "undo": "Deshacer",
       "cat": "Vista previa interactiva del gato",
       "turn": "Arrastra a los lados para girar, hacia arriba para levantar",
-      "random": "Combinar al azar",
       "retry": "Reintentar",
       "loading": "Cargando…",
       "preview": "Vista previa local",
       "readError": "No se pueden cargar los ajustes. Inténtalo de nuevo",
       "writeError": "No se pudo guardar. Se conservaron los cambios",
       "connectionError": "No se pudo conectar con Cindy.",
-      "offline": "Cindy Pet está temporalmente sin conexión",
-      "openSettings": "Ábrelo desde la página del complemento",
       "unsupportedLocal": "Las mascotas de chat no están disponibles en Cindy 0.1.180",
       "unsupportedComposer": "Las mascotas de chat requieren compatibilidad de escritorio y aprobación",
       "hexColor": "Color hexadecimal",
       "hue": "Tono",
       "saturation": "Saturación",
       "lightness": "Luminosidad",
-      "presets": [
-        "Negro",
-        "Atigrado naranja",
-        "Blanco",
-        "Bicolor",
-        "Tricolor",
-        "Colorpoint"
-      ],
-      "patterns": [
-        "Sólido",
-        "Atigrado",
-        "Bicolor",
-        "Tricolor",
-        "Point"
-      ],
       "collars": [
         "Ninguno",
         "Campana",
         "Lazo",
         "Bufanda"
       ],
-      "pet": "Mascota",
-      "pets": [
-        "Gato",
-        "Perro",
-        "Pez"
-      ],
-      "dog": "Vista previa interactiva del perro",
-      "ears": "Orejas",
-      "earKinds": [
-        "Caídas",
-        "Largas",
-        "Dobladas",
-        "Rizadas",
-        "Semicaídas",
-        "En punta",
-        "Altas",
-        "Redondas"
-      ],
-      "dogPatterns": [
-        "Sólido",
-        "Parche",
-        "Cara blanca",
-        "Lucero",
-        "Hocico",
-        "Lomo",
-        "Lunares",
-        "Manchas"
-      ],
-      "hair": "Pelo",
-      "hairs": [
-        "Corto",
-        "Rizos",
-        "Remolino"
-      ],
-      "accent": "Orejas y manchas",
-      "tail": "Cola",
-      "tails": [
-        "Corta",
-        "Fina",
-        "Rizada",
-        "Pompón",
-        "Peluda"
-      ],
-      "fish": "Vista previa interactiva del pez",
-      "fishPresets": [
-        "Dorado",
-        "Payaso",
-        "Betta",
-        "Ángel",
-        "Koi",
-        "Globo",
-        "Ballena"
-      ],
-      "shape": "Cuerpo",
-      "shapes": [
-        "Redondo",
-        "Oval",
-        "Alto",
-        "Esbelto",
-        "Ballena"
-      ],
-      "fishTails": [
-        "Redonda",
-        "Bífida",
-        "Falda",
-        "Velo",
-        "Ballena"
-      ],
-      "fin": "Aleta dorsal",
-      "fins": [
-        "Pequeña",
-        "Vela",
-        "Ondas",
-        "Púas",
-        "Ninguna"
-      ],
-      "extra": "Rasgo",
-      "extras": [
-        "Ninguno",
-        "Bigotes",
-        "Púas",
-        "Chorro"
-      ],
-      "fishPatterns": [
-        "Sólido",
-        "Vientre",
-        "Franjas",
-        "Cara",
-        "Koi",
-        "Lunares",
-        "Mitades",
-        "Lomo"
-      ],
-      "bodyColor": "Color del cuerpo",
-      "marks": "Color de las manchas",
-      "edges": "Borde de las aletas",
-      "fishEyes": [
-        "Grandes",
-        "Pequeños",
-        "Soñolientos"
-      ],
-      "size": "Tamaño"
+      "size": "Tamaño",
+      "ruffSize": "Tamaño del collar",
+      "ruffThick": "Grosor del pelo",
+      "openSettings": "Ábrelo desde la página del complemento",
+      "offline": "Cindy Pet está temporalmente sin conexión",
+      "strollDist": "Distancia de paseo",
+      "pupilSize": "Tamaño de la pupila",
+      "bodyLength": "Largo del cuerpo"
     },
     "manifest": {
       "name": "Cindy Pet",
-      "description": "Elige un gato, un perro o un pez, personalízalo y ponle nombre desde los detalles del complemento, y mantenlo junto a los compositores de chat compatibles.",
-      "whenToUse": "Úsalo cuando alguien quiera cambiar la mascota del chat entre gato, perro y pez, o su pelaje, orejas, cola, pelo, patrón, ojos, collar, cuerpo, aletas o nombre.",
+      "description": "Ten a Cookie, una gata de pelo largo colorpoint de ojos azules, junto al chat: collar de pelo esponjoso con tamaño y grosor ajustables, saltos, estiramientos y paseos.",
+      "whenToUse": "Cuando el usuario quiera una gata de escritorio colorpoint de ojos azules (Cookie) o quiera ajustar el tamaño y grosor de su collar de pelo, tamaño, color, collar o nombre.",
       "tools": {
         "pet_profile": {
-          "description": "Lee o guarda la mascota (gato, perro o pez) de esta instancia, su aspecto, nombre y posición, y la fecha de su último estiramiento matutino para la mascota y el vestidor."
+          "description": "Read or save Cookie’s settings (nickname, size, ruff size and fur thickness, coat tint, eyes, collar, perch position and morning stretch date)."
         }
       }
     }
@@ -1012,9 +328,7 @@
       "pageTitle": "Personnaliser votre animal",
       "name": "Nom",
       "placeholder": "Pas encore de nom",
-      "choose": "Préréglages",
       "fur": "Pelage",
-      "pattern": "Motif",
       "eyes": "Yeux",
       "collar": "Collier",
       "custom": "Couleur personnalisée",
@@ -1025,152 +339,40 @@
       "undo": "Annuler",
       "cat": "Aperçu interactif du chat",
       "turn": "Glissez de côté pour tourner, vers le haut pour soulever",
-      "random": "Mélanger",
       "retry": "Réessayer",
       "loading": "Chargement…",
       "preview": "Aperçu local",
       "readError": "Impossible de charger les réglages. Réessayez",
       "writeError": "Échec de l’enregistrement. Les modifications sont conservées",
       "connectionError": "Impossible de se connecter à Cindy.",
-      "offline": "Cindy Pet est temporairement hors ligne",
-      "openSettings": "Ouvrez-le depuis la page du plugin",
       "unsupportedLocal": "Les animaux de conversation ne sont pas disponibles dans Cindy 0.1.180",
       "unsupportedComposer": "Les animaux de conversation nécessitent la prise en charge du bureau et une approbation",
       "hexColor": "Couleur hexadécimale",
       "hue": "Teinte",
       "saturation": "Saturation",
       "lightness": "Luminosité",
-      "presets": [
-        "Noir",
-        "Roux",
-        "Blanc",
-        "Bicolore",
-        "Écaille de tortue",
-        "Colorpoint"
-      ],
-      "patterns": [
-        "Uni",
-        "Tigré",
-        "Bicolore",
-        "Écaille de tortue",
-        "Points"
-      ],
       "collars": [
         "Aucun",
         "Clochette",
         "Nœud",
         "Écharpe"
       ],
-      "pet": "Animal",
-      "pets": [
-        "Chat",
-        "Chien",
-        "Poisson"
-      ],
-      "dog": "Aperçu interactif du chien",
-      "ears": "Oreilles",
-      "earKinds": [
-        "Tombantes",
-        "Longues",
-        "Courtes",
-        "Bouclées",
-        "Pliées",
-        "Pointues",
-        "Hautes",
-        "Rondes"
-      ],
-      "dogPatterns": [
-        "Uni",
-        "Œil taché",
-        "Masque",
-        "Liste",
-        "Museau",
-        "Selle",
-        "Pois",
-        "Taches"
-      ],
-      "hair": "Poils",
-      "hairs": [
-        "Courts",
-        "Boucles",
-        "Épi"
-      ],
-      "accent": "Oreilles et taches",
-      "tail": "Queue",
-      "tails": [
-        "Courte",
-        "Fine",
-        "Enroulée",
-        "Pompon",
-        "Touffue"
-      ],
-      "fish": "Aperçu interactif du poisson",
-      "fishPresets": [
-        "Rouge",
-        "Clown",
-        "Betta",
-        "Scalaire",
-        "Koï",
-        "Globe",
-        "Baleine"
-      ],
-      "shape": "Corps",
-      "shapes": [
-        "Rond",
-        "Ovale",
-        "Haut",
-        "Élancé",
-        "Baleine"
-      ],
-      "fishTails": [
-        "Ronde",
-        "Fourchue",
-        "Jupe",
-        "Voile",
-        "Baleine"
-      ],
-      "fin": "Nageoire dorsale",
-      "fins": [
-        "Petite",
-        "Voile",
-        "Vagues",
-        "Épines",
-        "Aucune"
-      ],
-      "extra": "Particularité",
-      "extras": [
-        "Aucune",
-        "Barbillons",
-        "Épines",
-        "Jet"
-      ],
-      "fishPatterns": [
-        "Uni",
-        "Ventre",
-        "Bandes",
-        "Masque",
-        "Koï",
-        "Pois",
-        "Moitiés",
-        "Dos"
-      ],
-      "bodyColor": "Couleur du corps",
-      "marks": "Couleur des motifs",
-      "edges": "Bord des nageoires",
-      "fishEyes": [
-        "Grands",
-        "Petits",
-        "Endormis"
-      ],
-      "size": "Taille"
+      "size": "Taille",
+      "ruffSize": "Taille du collier",
+      "ruffThick": "Épaisseur du poil",
+      "openSettings": "Ouvrez-le depuis la page du plugin",
+      "offline": "Cindy Pet est temporairement hors ligne",
+      "strollDist": "Distance de marche",
+      "pupilSize": "Taille de la pupille",
+      "bodyLength": "Longueur du corps"
     },
     "manifest": {
       "name": "Cindy Pet",
-      "description": "Choisissez un chat, un chien ou un poisson, personnalisez-le et nommez-le dans les détails du plugin, puis gardez-le près des compositeurs de chat compatibles.",
-      "whenToUse": "À utiliser pour passer du chat au chien ou au poisson, ou modifier le pelage, les oreilles, la queue, les poils, le motif, les yeux, le collier, le corps, les nageoires ou le nom de l’animal.",
+      "description": "Adoptez Cookie, une chatte colorpoint à poil long aux yeux bleus, près de votre chat : collerette nuage réglable en taille et épaisseur, bonds, étirements et balades.",
+      "whenToUse": "Quand l’utilisateur veut une chatte de bureau colorpoint aux yeux bleus (Cookie) ou souhaite régler la taille et l’épaisseur de son collier de poils, sa taille, sa robe, son collier ou son nom.",
       "tools": {
         "pet_profile": {
-          "description": "Lire ou enregistrer l’animal (chat, chien ou poisson) de cette instance, son apparence, son nom, sa position et la date de son dernier étirement matinal pour l’animal et la garde-robe."
+          "description": "Read or save Cookie’s settings (nickname, size, ruff size and fur thickness, coat tint, eyes, collar, perch position and morning stretch date)."
         }
       }
     }
@@ -1180,9 +382,7 @@
       "pageTitle": "Dein Haustier gestalten",
       "name": "Name",
       "placeholder": "Noch kein Name",
-      "choose": "Vorlagen",
       "fur": "Fellfarbe",
-      "pattern": "Muster",
       "eyes": "Augen",
       "collar": "Halsband",
       "custom": "Eigene Farbe",
@@ -1193,152 +393,40 @@
       "undo": "Rückgängig",
       "cat": "Interaktive Katzenvorschau",
       "turn": "Seitlich ziehen zum Drehen, nach oben zum Hochheben",
-      "random": "Zufällig kombinieren",
       "retry": "Erneut versuchen",
       "loading": "Wird geladen…",
       "preview": "Lokale Vorschau",
       "readError": "Einstellungen konnten nicht geladen werden. Erneut versuchen",
       "writeError": "Speichern fehlgeschlagen. Änderungen bleiben erhalten",
       "connectionError": "Verbindung mit Cindy nicht möglich.",
-      "offline": "Cindy Pet ist vorübergehend offline",
-      "openSettings": "Auf der Plugin-Seite öffnen",
       "unsupportedLocal": "Chat-Haustiere sind in Cindy 0.1.180 nicht verfügbar",
       "unsupportedComposer": "Chat-Haustiere benötigen Desktop-Unterstützung und eine Genehmigung",
       "hexColor": "Hex-Farbe",
       "hue": "Farbton",
       "saturation": "Sättigung",
       "lightness": "Helligkeit",
-      "presets": [
-        "Schwarz",
-        "Orange",
-        "Weiß",
-        "Kuhflecken",
-        "Schildpatt",
-        "Colorpoint"
-      ],
-      "patterns": [
-        "Einfarbig",
-        "Getigert",
-        "Kuhflecken",
-        "Schildpatt",
-        "Pointed"
-      ],
       "collars": [
         "Keines",
         "Glocke",
         "Schleife",
         "Schal"
       ],
-      "pet": "Haustier",
-      "pets": [
-        "Katze",
-        "Hund",
-        "Fisch"
-      ],
-      "dog": "Interaktive Hundevorschau",
-      "ears": "Ohren",
-      "earKinds": [
-        "Schlapp",
-        "Lang",
-        "Geknickt",
-        "Lockig",
-        "Halb",
-        "Spitz",
-        "Hoch",
-        "Rund"
-      ],
-      "dogPatterns": [
-        "Einfarbig",
-        "Augenfleck",
-        "Weiß",
-        "Blesse",
-        "Schnauze",
-        "Sattel",
-        "Punkte",
-        "Flecken"
-      ],
-      "hair": "Haare",
-      "hairs": [
-        "Kurz",
-        "Locken",
-        "Wirbel"
-      ],
-      "accent": "Ohren und Zeichnung",
-      "tail": "Schwanz",
-      "tails": [
-        "Kurz",
-        "Dünn",
-        "Geringelt",
-        "Bommel",
-        "Buschig"
-      ],
-      "fish": "Interaktive Fischvorschau",
-      "fishPresets": [
-        "Goldfisch",
-        "Clownfisch",
-        "Betta",
-        "Skalar",
-        "Koi",
-        "Kugelfisch",
-        "Blauwal"
-      ],
-      "shape": "Körper",
-      "shapes": [
-        "Rund",
-        "Oval",
-        "Hoch",
-        "Schlank",
-        "Wal"
-      ],
-      "fishTails": [
-        "Rund",
-        "Gegabelt",
-        "Rock",
-        "Schleier",
-        "Fluke"
-      ],
-      "fin": "Rückenflosse",
-      "fins": [
-        "Klein",
-        "Segel",
-        "Wellen",
-        "Stachel",
-        "Keine"
-      ],
-      "extra": "Besonderheit",
-      "extras": [
-        "Keine",
-        "Barteln",
-        "Stacheln",
-        "Fontäne"
-      ],
-      "fishPatterns": [
-        "Einfarbig",
-        "Bauch",
-        "Streifen",
-        "Maske",
-        "Koi",
-        "Punkte",
-        "Hälften",
-        "Rücken"
-      ],
-      "bodyColor": "Körperfarbe",
-      "marks": "Zeichnung",
-      "edges": "Flossenrand",
-      "fishEyes": [
-        "Groß",
-        "Klein",
-        "Verschlafen"
-      ],
-      "size": "Größe"
+      "size": "Größe",
+      "ruffSize": "Kragengröße",
+      "ruffThick": "Fellstärke",
+      "openSettings": "Auf der Plugin-Seite öffnen",
+      "offline": "Cindy Pet ist vorübergehend offline",
+      "strollDist": "Laufstrecke",
+      "pupilSize": "Pupillengröße",
+      "bodyLength": "Körperlänge"
     },
     "manifest": {
       "name": "Cindy Pet",
-      "description": "Wähle Katze, Hund oder Fisch, gestalte und benenne dein Haustier in den Plugin-Details und zeige es in unterstützten Chat-Eingabefeldern.",
-      "whenToUse": "Verwende es, wenn das Chat-Haustier zwischen Katze, Hund und Fisch gewechselt oder Fellfarbe, Ohren, Schwanz, Haare, Muster, Augen, Halsband, Körperform, Flossen oder Name geändert werden sollen.",
+      "description": "Halte Cookie, eine blauäugige Colorpoint-Langhaarkatze, an deinem Chat-Eingabefeld – mit einstellbarer Plüsch-Halskrause, Sprüngen, Strecken und Spaziergängen.",
+      "whenToUse": "Wenn der Nutzer eine blauäugige Colorpoint-Desktopkatze (Cookie) möchte oder Größe und Fellstärke ihrer Halskrause, Körpergröße, Fellfarbe, Halsband oder Namen ändern will.",
       "tools": {
         "pet_profile": {
-          "description": "Liest oder speichert das Haustier (Katze, Hund oder Fisch) dieser Instanz, sein Aussehen, seinen Namen und seine Position sowie das Datum seines letzten morgendlichen Streckens für Haustier und Garderobe."
+          "description": "Read or save Cookie’s settings (nickname, size, ruff size and fur thickness, coat tint, eyes, collar, perch position and morning stretch date)."
         }
       }
     }
@@ -1348,9 +436,7 @@
       "pageTitle": "Personalizar o seu animal",
       "name": "Nome",
       "placeholder": "Ainda sem nome",
-      "choose": "Predefinições",
       "fur": "Pelagem",
-      "pattern": "Padrão",
       "eyes": "Olhos",
       "collar": "Coleira",
       "custom": "Cor personalizada",
@@ -1361,152 +447,40 @@
       "undo": "Anular",
       "cat": "Pré-visualização interativa do gato",
       "turn": "Arraste para os lados para rodar, para cima para levantar",
-      "random": "Combinar aleatoriamente",
       "retry": "Tentar novamente",
       "loading": "A carregar…",
       "preview": "Pré-visualização local",
       "readError": "Não foi possível carregar as definições. Tente novamente",
       "writeError": "Falha ao guardar. As alterações foram mantidas",
       "connectionError": "Não foi possível ligar ao Cindy.",
-      "offline": "O Cindy Pet está temporariamente offline",
-      "openSettings": "Abra-o na página do plugin",
       "unsupportedLocal": "Os animais de chat não estão disponíveis no Cindy 0.1.180",
       "unsupportedComposer": "Os animais de chat requerem suporte de ambiente de trabalho e aprovação",
       "hexColor": "Cor hexadecimal",
       "hue": "Matiz",
       "saturation": "Saturação",
       "lightness": "Luminosidade",
-      "presets": [
-        "Preto",
-        "Ruivo",
-        "Branco",
-        "Tuxedo",
-        "Tricolor",
-        "Colorpoint"
-      ],
-      "patterns": [
-        "Sólido",
-        "Tigrado",
-        "Tuxedo",
-        "Tricolor",
-        "Points"
-      ],
       "collars": [
         "Nenhuma",
         "Sino",
         "Laço",
         "Cachecol"
       ],
-      "pet": "Animal",
-      "pets": [
-        "Gato",
-        "Cão",
-        "Peixe"
-      ],
-      "dog": "Pré-visualização interativa do cão",
-      "ears": "Orelhas",
-      "earKinds": [
-        "Caídas",
-        "Longas",
-        "Dobradas",
-        "Frisadas",
-        "Semicaídas",
-        "Pontudas",
-        "Altas",
-        "Redondas"
-      ],
-      "dogPatterns": [
-        "Sólido",
-        "Olho",
-        "Cara branca",
-        "Risca",
-        "Focinho",
-        "Dorso",
-        "Pintas",
-        "Manchas"
-      ],
-      "hair": "Pelo",
-      "hairs": [
-        "Curto",
-        "Caracóis",
-        "Remoinho"
-      ],
-      "accent": "Orelhas e manchas",
-      "tail": "Cauda",
-      "tails": [
-        "Curta",
-        "Fina",
-        "Enrolada",
-        "Pompom",
-        "Felpuda"
-      ],
-      "fish": "Pré-visualização interativa do peixe",
-      "fishPresets": [
-        "Dourado",
-        "Palhaço",
-        "Betta",
-        "Escalar",
-        "Koi",
-        "Balão",
-        "Baleia"
-      ],
-      "shape": "Corpo",
-      "shapes": [
-        "Redondo",
-        "Oval",
-        "Alto",
-        "Esguio",
-        "Baleia"
-      ],
-      "fishTails": [
-        "Redonda",
-        "Bifurcada",
-        "Saia",
-        "Véu",
-        "Baleia"
-      ],
-      "fin": "Barbatana dorsal",
-      "fins": [
-        "Pequena",
-        "Vela",
-        "Ondas",
-        "Espinhos",
-        "Nenhuma"
-      ],
-      "extra": "Particularidade",
-      "extras": [
-        "Nenhuma",
-        "Bigodes",
-        "Espinhos",
-        "Jato"
-      ],
-      "fishPatterns": [
-        "Sólido",
-        "Barriga",
-        "Faixas",
-        "Máscara",
-        "Koi",
-        "Pintas",
-        "Metades",
-        "Dorso"
-      ],
-      "bodyColor": "Cor do corpo",
-      "marks": "Cor das manchas",
-      "edges": "Borda das barbatanas",
-      "fishEyes": [
-        "Grandes",
-        "Pequenos",
-        "Sonolentos"
-      ],
-      "size": "Tamanho"
+      "size": "Tamanho",
+      "ruffSize": "Tamanho da gola",
+      "ruffThick": "Espessura do pelo",
+      "openSettings": "Abra-o na página do plugin",
+      "offline": "O Cindy Pet está temporariamente offline",
+      "strollDist": "Distância do passeio",
+      "pupilSize": "Tamanho da pupila",
+      "bodyLength": "Comprimento do corpo"
     },
     "manifest": {
       "name": "Cindy Pet",
-      "description": "Escolha um gato, um cão ou um peixe, personalize-o e dê-lhe um nome nos detalhes do plugin e mantenha-o junto aos compositores de chat compatíveis.",
-      "whenToUse": "Use quando quiser trocar o animal do chat entre gato, cão e peixe, ou alterar a pelagem, as orelhas, a cauda, o pelo, o padrão, os olhos, a coleira, o corpo, as barbatanas ou o nome.",
+      "description": "Adote a Cookie, uma gata colorpoint de pelo comprido e olhos azuis junto ao chat: gola de pelo fofa com tamanho e espessura ajustáveis, saltos, alongamentos e passeios.",
+      "whenToUse": "Quando o utilizador quiser uma gata de secretária colorpoint de olhos azuis (Cookie) ou ajustar o tamanho e a espessura da gola de pelo, tamanho, cor, coleira ou nome.",
       "tools": {
         "pet_profile": {
-          "description": "Lê ou guarda o animal (gato, cão ou peixe) desta instância, o aspeto, o nome, a posição e a data do último espreguiçar matinal para o animal e o guarda-roupa."
+          "description": "Read or save Cookie’s settings (nickname, size, ruff size and fur thickness, coat tint, eyes, collar, perch position and morning stretch date)."
         }
       }
     }
@@ -1516,9 +490,7 @@
       "pageTitle": "Personalize seu pet",
       "name": "Nome",
       "placeholder": "Ainda sem nome",
-      "choose": "Predefinições",
       "fur": "Pelagem",
-      "pattern": "Padrão",
       "eyes": "Olhos",
       "collar": "Coleira",
       "custom": "Cor personalizada",
@@ -1529,152 +501,40 @@
       "undo": "Desfazer",
       "cat": "Prévia interativa do gato",
       "turn": "Arraste para os lados para girar, para cima para levantar",
-      "random": "Combinar aleatoriamente",
       "retry": "Tentar novamente",
       "loading": "Carregando…",
       "preview": "Prévia local",
       "readError": "Não foi possível carregar as configurações. Tente novamente",
       "writeError": "Falha ao salvar. As alterações foram mantidas",
       "connectionError": "Não foi possível conectar ao Cindy.",
-      "offline": "O Cindy Pet está temporariamente offline",
-      "openSettings": "Abra pela página do plugin",
       "unsupportedLocal": "Pets de chat não estão disponíveis no Cindy 0.1.180",
       "unsupportedComposer": "Pets de chat exigem suporte para desktop e aprovação",
       "hexColor": "Cor hexadecimal",
       "hue": "Matiz",
       "saturation": "Saturação",
       "lightness": "Luminosidade",
-      "presets": [
-        "Preto",
-        "Laranja",
-        "Branco",
-        "Tuxedo",
-        "Tricolor",
-        "Colorpoint"
-      ],
-      "patterns": [
-        "Sólido",
-        "Tigrado",
-        "Tuxedo",
-        "Tricolor",
-        "Points"
-      ],
       "collars": [
         "Nenhuma",
         "Sino",
         "Laço",
         "Cachecol"
       ],
-      "pet": "Pet",
-      "pets": [
-        "Gato",
-        "Cachorro",
-        "Peixe"
-      ],
-      "dog": "Prévia interativa do cachorro",
-      "ears": "Orelhas",
-      "earKinds": [
-        "Caídas",
-        "Longas",
-        "Dobradas",
-        "Cacheadas",
-        "Semicaídas",
-        "Pontudas",
-        "Altas",
-        "Redondas"
-      ],
-      "dogPatterns": [
-        "Sólido",
-        "Olho",
-        "Cara branca",
-        "Listra",
-        "Focinho",
-        "Dorso",
-        "Pintas",
-        "Manchas"
-      ],
-      "hair": "Pelo",
-      "hairs": [
-        "Curto",
-        "Cachos",
-        "Redemoinho"
-      ],
-      "accent": "Orelhas e manchas",
-      "tail": "Rabo",
-      "tails": [
-        "Curto",
-        "Fino",
-        "Enrolado",
-        "Pompom",
-        "Peludo"
-      ],
-      "fish": "Prévia interativa do peixe",
-      "fishPresets": [
-        "Dourado",
-        "Palhaço",
-        "Betta",
-        "Acará",
-        "Koi",
-        "Baiacu",
-        "Baleia"
-      ],
-      "shape": "Corpo",
-      "shapes": [
-        "Redondo",
-        "Oval",
-        "Alto",
-        "Esguio",
-        "Baleia"
-      ],
-      "fishTails": [
-        "Redonda",
-        "Bifurcada",
-        "Saia",
-        "Véu",
-        "Baleia"
-      ],
-      "fin": "Nadadeira dorsal",
-      "fins": [
-        "Pequena",
-        "Vela",
-        "Ondas",
-        "Espinhos",
-        "Nenhuma"
-      ],
-      "extra": "Detalhe",
-      "extras": [
-        "Nenhum",
-        "Bigodes",
-        "Espinhos",
-        "Jato"
-      ],
-      "fishPatterns": [
-        "Sólido",
-        "Barriga",
-        "Faixas",
-        "Máscara",
-        "Koi",
-        "Pintas",
-        "Metades",
-        "Dorso"
-      ],
-      "bodyColor": "Cor do corpo",
-      "marks": "Cor das manchas",
-      "edges": "Borda das nadadeiras",
-      "fishEyes": [
-        "Grandes",
-        "Pequenos",
-        "Sonolentos"
-      ],
-      "size": "Tamanho"
+      "size": "Tamanho",
+      "ruffSize": "Tamanho da gola",
+      "ruffThick": "Espessura do pelo",
+      "openSettings": "Abra pela página do plugin",
+      "offline": "O Cindy Pet está temporariamente offline",
+      "strollDist": "Distância do passeio",
+      "pupilSize": "Tamanho da pupila",
+      "bodyLength": "Comprimento do corpo"
     },
     "manifest": {
       "name": "Cindy Pet",
-      "description": "Escolha um gato, um cachorro ou um peixe, personalize e dê um nome a ele nos detalhes do plugin e mantenha-o junto aos compositores de chat compatíveis.",
-      "whenToUse": "Use quando quiser trocar o pet do chat entre gato, cachorro e peixe, ou mudar a pelagem, as orelhas, o rabo, o pelo, o padrão, os olhos, a coleira, o corpo, as nadadeiras ou o nome.",
+      "description": "Adote a Cookie, uma gata colorpoint de pelo longo e olhos azuis ao lado do chat: gola de pelo fofa com tamanho e espessura ajustáveis, pulos, alongamentos e passeios.",
+      "whenToUse": "Quando o usuário quiser uma gata de mesa colorpoint de olhos azuis (Cookie) ou ajustar tamanho e espessura da gola de pelo, porte, cor da pelagem, coleira ou nome.",
       "tools": {
         "pet_profile": {
-          "description": "Lê ou salva o pet (gato, cachorro ou peixe) desta instância, a aparência, o nome, a posição e a data da última espreguiçada matinal para o pet e o guarda-roupa."
+          "description": "Read or save Cookie’s settings (nickname, size, ruff size and fur thickness, coat tint, eyes, collar, perch position and morning stretch date)."
         }
       }
     }
@@ -1684,9 +544,7 @@
       "pageTitle": "Sesuaikan peliharaan Anda",
       "name": "Nama",
       "placeholder": "Belum ada nama",
-      "choose": "Preset",
       "fur": "Warna bulu",
-      "pattern": "Pola",
       "eyes": "Mata",
       "collar": "Kalung",
       "custom": "Warna khusus",
@@ -1697,152 +555,40 @@
       "undo": "Urungkan",
       "cat": "Pratinjau kucing interaktif",
       "turn": "Seret ke samping untuk memutar, ke atas untuk mengangkat",
-      "random": "Acak",
       "retry": "Coba lagi",
       "loading": "Memuat…",
       "preview": "Pratinjau lokal",
       "readError": "Tidak dapat memuat pengaturan. Coba lagi",
       "writeError": "Gagal menyimpan. Perubahan tetap dipertahankan",
       "connectionError": "Tidak dapat terhubung ke Cindy.",
-      "offline": "Cindy Pet sedang offline",
-      "openSettings": "Buka dari halaman plugin",
       "unsupportedLocal": "Peliharaan chat tidak tersedia di Cindy 0.1.180",
       "unsupportedComposer": "Peliharaan chat memerlukan dukungan desktop dan persetujuan",
       "hexColor": "Warna heksadesimal",
       "hue": "Rona",
       "saturation": "Saturasi",
       "lightness": "Kecerahan",
-      "presets": [
-        "Hitam",
-        "Jingga",
-        "Putih",
-        "Tuxedo",
-        "Calico",
-        "Colorpoint"
-      ],
-      "patterns": [
-        "Solid",
-        "Tabby",
-        "Tuxedo",
-        "Calico",
-        "Pointed"
-      ],
       "collars": [
         "Tidak ada",
         "Lonceng",
         "Pita",
         "Syal"
       ],
-      "pet": "Peliharaan",
-      "pets": [
-        "Kucing",
-        "Anjing",
-        "Ikan"
-      ],
-      "dog": "Pratinjau anjing interaktif",
-      "ears": "Telinga",
-      "earKinds": [
-        "Terkulai",
-        "Panjang",
-        "Terlipat",
-        "Keriting",
-        "Setengah",
-        "Runcing",
-        "Tinggi",
-        "Bulat"
-      ],
-      "dogPatterns": [
-        "Polos",
-        "Mata",
-        "Muka putih",
-        "Garis",
-        "Moncong",
-        "Punggung",
-        "Bintik",
-        "Belang"
-      ],
-      "hair": "Rambut",
-      "hairs": [
-        "Pendek",
-        "Keriting",
-        "Jambul"
-      ],
-      "accent": "Telinga dan corak",
-      "tail": "Ekor",
-      "tails": [
-        "Pendek",
-        "Tipis",
-        "Melingkar",
-        "Pompom",
-        "Lebat"
-      ],
-      "fish": "Pratinjau ikan interaktif",
-      "fishPresets": [
-        "Mas koki",
-        "Badut",
-        "Cupang",
-        "Manfish",
-        "Koi",
-        "Buntal",
-        "Paus biru"
-      ],
-      "shape": "Badan",
-      "shapes": [
-        "Bulat",
-        "Oval",
-        "Tinggi",
-        "Ramping",
-        "Paus"
-      ],
-      "fishTails": [
-        "Bulat",
-        "Cabang",
-        "Rok",
-        "Kerudung",
-        "Paus"
-      ],
-      "fin": "Sirip punggung",
-      "fins": [
-        "Kecil",
-        "Layar",
-        "Ombak",
-        "Duri",
-        "Tanpa"
-      ],
-      "extra": "Ciri khas",
-      "extras": [
-        "Tanpa",
-        "Kumis",
-        "Duri",
-        "Semburan"
-      ],
-      "fishPatterns": [
-        "Polos",
-        "Perut",
-        "Loreng",
-        "Topeng",
-        "Koi",
-        "Bintik",
-        "Dua warna",
-        "Punggung"
-      ],
-      "bodyColor": "Warna badan",
-      "marks": "Warna corak",
-      "edges": "Tepi sirip",
-      "fishEyes": [
-        "Besar",
-        "Kecil",
-        "Mengantuk"
-      ],
-      "size": "Ukuran"
+      "size": "Ukuran",
+      "ruffSize": "Ukuran ruff",
+      "ruffThick": "Ketebalan bulu",
+      "openSettings": "Buka dari halaman plugin",
+      "offline": "Cindy Pet sedang offline",
+      "strollDist": "Jarak jalan",
+      "pupilSize": "Ukuran pupil",
+      "bodyLength": "Panjang tubuh"
     },
     "manifest": {
       "name": "Cindy Pet",
-      "description": "Pilih kucing, anjing, atau ikan, sesuaikan dan beri nama di detail plugin, lalu tampilkan di kolom chat yang didukung.",
-      "whenToUse": "Gunakan saat pengguna ingin mengganti peliharaan chat antara kucing, anjing, dan ikan, atau mengubah bulu, telinga, ekor, rambut, pola, mata, kalung, bentuk badan, sirip, atau nama.",
+      "description": "Pelihara Cookie, kucing longhair colorpoint bermata biru di samping kolom chat: ruff bulu lembut dengan ukuran dan ketebalan yang bisa diatur, lompatan, peregangan, dan jalan santai.",
+      "whenToUse": "Saat pengguna ingin peliharaan meja kucing colorpoint bermata biru (Cookie), atau ingin mengatur ukuran dan ketebalan ruff bulunya, ukuran tubuh, warna bulu, kalung, atau nama.",
       "tools": {
         "pet_profile": {
-          "description": "Baca atau simpan peliharaan (kucing, anjing, atau ikan) pada instans ini, tampilan, nama, posisi, dan tanggal peregangan pagi terakhirnya untuk peliharaan dan halaman pakaian."
+          "description": "Read or save Cookie’s settings (nickname, size, ruff size and fur thickness, coat tint, eyes, collar, perch position and morning stretch date)."
         }
       }
     }

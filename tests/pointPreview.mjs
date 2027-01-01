@@ -3,21 +3,22 @@ import { mkdir, writeFile, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { lab } from './cat3dLab.mjs'
-import { presets } from '../profile.ts'
+import { initial, pointCoat } from '../profile.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const out = resolve(root, 'previews')
 await mkdir(out, { recursive: true })
 const page_wait = ms => new Promise(r => setTimeout(r, ms))
 
-const point = presets[presets.length - 1]
+const point = pointCoat
 const cells = [
   { profile: point, dark: false },
   { profile: point, dark: true },
   { profile: { ...point, fur: '#858fa4' }, dark: false }, // blue point on cool grey fur
   { profile: { ...point, fur: '#e69a50' }, dark: false }, // flame point on ginger fur
   { profile: { ...point, collar: 'bell' }, dark: false }, // with a bell collar
-  { profile: { ...point, pattern: 'solid' }, dark: false }, // solid cream reference
+  { profile: { ...point, ruffSize: '65', ruffThick: '60' }, dark: false },
+  { profile: { ...point, ruffSize: '135', ruffThick: '145' }, dark: false },
 ]
 const l = await lab(cells, { columns: 3, cell: 300, dpr: 2, clock: false })
 try {

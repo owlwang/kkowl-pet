@@ -88,7 +88,7 @@ export function createStage(el: HTMLElement, animal = feline) {
   const show = 'show' in el.dataset // in the wardrobe
 
   let rig = createRig(animal)
-  let look = animal.look(initial, false), collar = collars.indexOf(collarOf(initial)), ruffOn = false, pointLook = animal === feline && initial.pattern === 'point'
+  let look = animal.look(initial, false), collar = collars.indexOf(collarOf(initial)), ruffOn = false, pointLook = animal === feline && initial.pattern === 'point', ruffSizeK = Number(initial.ruffSize) / 100 || 1, ruffThickK = Number(initial.ruffThick) / 100 || 1, pupilScaleK = Number(initial.pupilSize) / 100 || 1, bodyLengthK = Number(initial.bodyLength) / 100 || 1
   let pupilLight = daylightFactor(new Date().getHours())
   let visible = false, reduced = false, frame = 0, last = 0, dirty = true
   const value = Float64Array.from(poses.sit), speed = new Float64Array(SIZE), goal = new Float64Array(SIZE), out = new Float64Array(SIZE)
@@ -301,7 +301,7 @@ export function createStage(el: HTMLElement, animal = feline) {
     const hind = s.held ? .35 : 0
     const cat = rig.build(out, root, head, {
       collar, bell: charm.x - angle*.4, bow: -Math.abs(charm.x)*.35 + charm.x*.15, scarf: charm.x*1.2 - angle*.5,
-      pads: [o[O.padL], o[O.padR], hind, hind], ruff: ruffOn,
+      pads: [o[O.padL], o[O.padR], hind, hind], ruff: ruffOn, ruffSize: ruffSizeK, ruffThick: ruffThickK, bodyLength: bodyLengthK,
     }, reduced ? 0 : dt, air ? .55 : sleeping ? .35 : 0)
     headBox = { x: cat.head[0], y: cat.head[1] }; tail = cat.tail
     energy = Math.max(energy, cat.energy*.07, expression(t, dt, s, cat.axes))
@@ -587,16 +587,15 @@ export function createStage(el: HTMLElement, animal = feline) {
     const gx = lx*amount*3.0 + o[O.ex]*1.1, gy = ly*amount*2.7 - o[O.ey]*1.1
     gaze.x += (gx-gaze.x)*ease(.034); gaze.y += (gy-gaze.y)*ease(.034)
     let energy = Math.max(Math.abs(gx-gaze.x), Math.abs(gy-gaze.y)), tongue = 0
-    if (animal.shader) face.uWorry = clamp(o[O.worry],0,1)
     for (const p of playing) tongue = current(p.clip.tongue, t-p.start) ?? tongue
-    if (animal.shader || tongue < 0 || face.uTongue < 0) {
+    if (tongue < 0 || face.uTongue < 0) {
       // The jaw takes a moment, the cat's tongue does not.
       // A lick, from 2 to 3, starts and ends with the mouth shut and never passes through a laugh.
       if (tongue >= 2 && face.uTongue < 2) face.uTongue = 2
       else if (tongue < 2 && face.uTongue > 2.04) tongue = 2
       else if (face.uTongue >= 2 && tongue < 2) face.uTongue = 0
-      const to = animal.shader ? tongue : Math.min(0,tongue), d = to-face.uTongue
-      face.uTongue = Math.abs(d) < .02 ? to : face.uTongue + d*ease(animal.shader ? .045 : .075)
+      const to = Math.min(0,tongue), d = to-face.uTongue
+      face.uTongue = Math.abs(d) < .02 ? to : face.uTongue + d*ease(.075)
       energy = Math.max(energy, Math.abs(d))
     } else face.uTongue = tongue
       let pupilMoving = false
@@ -617,7 +616,7 @@ export function createStage(el: HTMLElement, animal = feline) {
         // Rounder cookie eye (nearly equal horizontal/vertical radii on open eyes) + light-driven round pupil.
         const uw = wide * 1.16, uu = upper * 1.055, ul = lower * 1.055
         face.uLid.set([uw, uu, ul, open], i*4)
-        const [px, py] = colorpointPupil(pupilLight, irisX, irisY), damp = 1 - (1 - pupilLight) * .6
+        const [px, py] = colorpointPupil(pupilLight, irisX, irisY, pupilScaleK), damp = 1 - (1 - pupilLight) * .6
         const top = Math.max(.6, uu-py*.35), low = Math.max(.6, ul-py*.35), centre = (Math.min(uu,8.2)-Math.min(ul,8.2))*.5
         face.uIris.set([gaze.x*1.05*damp, clamp(gaze.y*1.05*damp + centre*.4, -low, top), px, py], i*4)
       } else {
@@ -696,7 +695,7 @@ export function createStage(el: HTMLElement, animal = feline) {
   /** Paints on a new canvas, if the browser grants one. */
   function connect() {
     const next = document.createElement('canvas'), begin = () => {
-      try { renderer = createRenderer(next, animal.shader) } catch (error) { renderer = null; if (!absent && !next.getContext('webgl2')?.isContextLost()) console.warn(error) }
+      try { renderer = createRenderer(next) } catch (error) { renderer = null; if (!absent && !next.getContext('webgl2')?.isContextLost()) console.warn(error) }
       if (renderer) { window.clearTimeout(timers.retry); page = null; appear(true) }
       return !!renderer
     }
@@ -728,14 +727,13 @@ export function createStage(el: HTMLElement, animal = feline) {
           const over = playing
           playing = []; posture = null; settledAsleep = false; o.fill(0); rest.fill(0); speed.fill(0); value.set(poses[has('napping') ? 'sleep' : 'sit'])
           for (const p of over) p.done?.()
-          delete face.uWorry // only one of the shaders knows it
           renderer?.dispose(); renderer = null
           connect() || appear(false)
         }
       }
       const ring = collars.indexOf(collarOf(profile))
       if (ring !== collar) charm.v += 7 // put on with a swing
-      look = animal.look(profile, dark); collar = ring; ruffOn = next === feline && profile.pattern === 'point'; pointLook = ruffOn; wake()
+      look = animal.look(profile, dark); collar = ring; ruffOn = next === feline && profile.pattern === 'point'; pointLook = ruffOn; ruffSizeK = Number(profile.ruffSize) / 100 || 1; ruffThickK = Number(profile.ruffThick) / 100 || 1; pupilScaleK = Number(profile.pupilSize) / 100 || 1; bodyLengthK = Number(profile.bodyLength) / 100 || 1; wake()
     },
     front() { homing = true; wake() },
     /** Turns the seat by hand, in radians. Without an angle it is let go. */

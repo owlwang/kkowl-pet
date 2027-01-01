@@ -5,6 +5,7 @@
 import type { Clip } from './cat3d/clips.ts'
 import type { Reaction } from './cat3d/reactions.ts'
 import { batPrey, deepStretch, landHold, pounceFly, stalkLock, strollLook, strollPause, strollSettle, strollWalk, wiggleReady } from './cat3d/huntClips.ts'
+import { planStroll, strollProgress } from './cat3d/walkGait.ts'
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 /** Quintic smootherstep: zero first and second derivative at both ends -> silky start and settle. */
@@ -39,6 +40,10 @@ export type HuntDeps = {
   aimAtPointer(): void
   /** Optional size-aware scale for pounce hop height so big cats do not clip the canvas top. */
   hopScale?(): number
+  /** Current catSize multiplier (catSize/100, e.g. 1.5 at 150%) for size-adaptive compact framing. */
+  catScale?(): number
+  /** User-configured stroll distance in px toward the mouse direction (default 140). */
+  strollDist?(): number
   /** Current resting left on the ledge and the ledge bounds it may stroll within (px). */
   surface(): { left: number, minLeft: number, maxLeft: number }
   /** Post a non-settled ledge position (host moves the surface and updates its ratio; perch is not saved). */
@@ -99,6 +104,11 @@ export function createHunt(deps: HuntDeps, options: {
     scheduleNext(kind === 'touch' ? 18_000 + rand(0, 10_000) : 22_000 + rand(0, 14_000))
   }
 
+  function compactFactor() {
+    const k = deps.catScale?.() ?? 1
+    return k <= 1.5 ? 1 : Math.max(.5, Math.pow(1.5 / k, 1.15))
+  }
+
   function startStretch() {
     running = true
     manualMode = true
@@ -106,7 +116,7 @@ export function createHunt(deps: HuntDeps, options: {
     currentFrame = undefined
     const side = deps.random() < .5 ? 1 : -1
     steps = [() => {
-      deps.playClip(deepStretch(), side)
+      deps.playClip(deepStretch(compactFactor()), side)
       return { dur: 3000 }
     }]
     index = 0
@@ -121,34 +131,34 @@ export function createHunt(deps: HuntDeps, options: {
     let off = known ?? (deps.random() < .5 ? -1 : 1) * 140
     if (Math.abs(off) < 20) off = (off >= 0 ? 1 : -1) * 80
     const walkDir = off >= 0 ? 1 : -1
-    const wantDist = clamp(Math.abs(off) * (manual ? .65 : .5), 42, 105)
+    const wantDist = Math.max(40, deps.strollDist?.() ?? 140)
     const targetLeft = clamp(originLeft + walkDir * wantDist, s0.minLeft, s0.maxLeft)
     const dOut = targetLeft - originLeft
     if (Math.abs(dOut) < 22) return false
-    const pace = 28 // px/s average — unhurried amble with a steady constant-speed middle
-    const walkMs = Math.round(clamp(Math.abs(dOut) / pace * 1000, 1200, 3600))
     const dBack = originLeft - targetLeft
-    const backMs = Math.round(clamp(Math.abs(dBack) / pace * 1000, 1200, 3600)), backDir = dBack >= 0 ? 1 : -1
-    const easeOut = paceCurve(), easeBack = paceCurve()
+    const backDir = dBack >= 0 ? 1 : -1
+    const compact = compactFactor()
+    const kSize = deps.catScale?.() ?? 1
+    const planOut = planStroll(dOut, kSize, compact), planBack = planStroll(dBack, kSize, compact)
     running = true
     manualMode = manual
     playSequence = 'stroll'
     steps = [
       // 1. Notice the mouse and stand up on four legs facing its direction (no position change yet).
-      () => { deps.playClip(strollLook(460), walkDir); return { dur: 460, followPointer: true } },
-      // 2. Amble a short distance toward the mouse direction, head looking ahead along the walk.
+      () => { deps.playClip(strollLook(520), walkDir); return { dur: 520, followPointer: true } },
+      // 2. Foot-driven amble toward the mouse: ledge advance integrates the exact stride phase of the legs.
       () => {
-        const clip = strollWalk(walkMs, 34, 46)
+        const clip = strollWalk(planOut, 30, 38, compact)
         deps.playClip(clip, walkDir)
-        return { dur: clip.ms, followPointer: false, frame(u) { deps.moveTo(originLeft + dOut * easeOut(u)) } }
+        return { dur: planOut.dur, followPointer: false, frame(u) { deps.moveTo(originLeft + dOut * strollProgress(u)) } }
       },
       // 3. Pause in place to sniff and look at the mouse.
-      () => { deps.playClip(strollPause(1600), walkDir); return { dur: 1600, followPointer: true } },
-      // 4. Turn and amble gracefully back to the exact starting spot (non-settled, saved perch untouched).
+      () => { deps.playClip(strollPause(1500), walkDir); return { dur: 1500, followPointer: true } },
+      // 4. Turn and amble back with the same foot-driven gait to the exact starting spot.
       () => {
-        const clip = strollWalk(backMs, -34, -18)
+        const clip = strollWalk(planBack, -30, -38, compact)
         deps.playClip(clip, backDir)
-        return { dur: clip.ms, followPointer: false, frame(u) { deps.moveTo(targetLeft + dBack * easeBack(u)) } }
+        return { dur: planBack.dur, followPointer: false, frame(u) { deps.moveTo(targetLeft + dBack * strollProgress(u)) } }
       },
       // 5. Softly settle back onto haunches at the exact original spot before handing back control.
       () => { deps.playClip(strollSettle(560, -18), backDir); return { dur: 560, followPointer: false } },
@@ -173,8 +183,8 @@ export function createHunt(deps: HuntDeps, options: {
     steps = [
       // 1. Stare and crouch in place.
       () => { deps.playClip(stalkLock(), dir); return { dur: 900 } },
-      // 2. Rump wiggle in place.
-      () => { deps.playClip(wiggleReady(), dir); return { dur: 760 } },
+      // 2. Slow weight-shift sway in place (no high-frequency rump vibration).
+      () => { deps.playClip(wiggleReady(), dir); return { dur: 960 } },
       // 3. Bluff (auto only, 20%): lick paw instead of pouncing; otherwise pounce in place.
       () => {
         if (!manualMode && deps.random() < .2) {
@@ -185,8 +195,21 @@ export function createHunt(deps: HuntDeps, options: {
         const off = offsetNow()
         lastOffset = off
         dir = off >= 0 ? 1 : -1
-        deps.playClip(pounceFly(deps.hopScale?.() ?? 1), dir)
-        return { dur: 560 }
+        deps.playClip(pounceFly(deps.hopScale?.() ?? 1, compactFactor()), dir)
+        // Real pounce: wind-up stayed in place; only the airborne bound carries the cat onto the mouse's ledge spot.
+        const s0 = deps.surface(), startL = s0.left
+        const rawDx = clamp(off ?? dir * 90, -260, 260)
+        const nudged = Math.abs(rawDx) < 12 ? dir * 12 : rawDx
+        const targetL = clamp(startL + nudged, s0.minLeft, s0.maxLeft), dLunge = targetL - startL
+        const dur = 560
+        return {
+          dur,
+          frame(u: number) {
+            if (Math.abs(dLunge) < .05) return
+            const e = u * dur, flyT = clamp((e - 30) / 420, 0, 1)
+            deps.moveTo(startL + dLunge * flyT)
+          },
+        }
       },
       // 4. Land and see if prey is still under our paws (offset < 82px from where we sit).
       () => {

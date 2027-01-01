@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { daylightFactor, colorpointPupil } from '../pupil.ts'
+import { daylightFactor, colorpointPupil, PUPIL_MAX_X, PUPIL_MAX_Y } from '../pupil.ts'
 
 test('daylightFactor is 1 in bright day and 0 at night with smooth transitions', () => {
   assert.equal(daylightFactor(12), 1)
@@ -32,4 +32,16 @@ test('colorpoint pupil is small and round by day, dilates expressively at night 
   assert(Math.abs(nightX - nightY) < .5, 'night pupil is round-ish')
   const [midX] = colorpointPupil(.5)
   assert(midX > dayX && midX < nightX, 'midday/dusk interpolation sits between day and night')
+})
+
+test('pupilSize scale scales black pupil with default unchanged and night blue-ring safety cap', () => {
+  assert.deepEqual(colorpointPupil(.7, 2.02, 3.22, 1), colorpointPupil(.7, 2.02, 3.22), 'scale 1 identical to default')
+  const [d1x] = colorpointPupil(1, 2.02, 3.22, 1), [d2x] = colorpointPupil(1, 2.02, 3.22, 1.5)
+  assert(d2x > d1x * 1.4, 'day pupil scales up with pupilSize')
+  const [dSmallX] = colorpointPupil(1, 2.02, 3.22, .5)
+  assert(dSmallX < d1x * .6, 'day pupil scales down with pupilSize')
+  const [nx, ny] = colorpointPupil(0, 2.02, 3.22, 2)
+  assert.equal(nx, PUPIL_MAX_X); assert.equal(ny, PUPIL_MAX_Y)
+  const aperture = 8.23
+  assert(aperture - nx > 1.4 && aperture - ny > 1.2, 'even 200% pupil size keeps a visible blue ring around black pupil')
 })

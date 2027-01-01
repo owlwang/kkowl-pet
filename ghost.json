@@ -2,14 +2,14 @@
   "schemaVersion": 3,
   "id": "kkowl-pet",
   "name": "kkowl pet",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "icon": "assets/icon.png",
   "minCindyVersion": "0.1.184",
-  "description": "Keep a blue-eyed colorpoint cat beside your chat composer, with customizable coat, eyes, collar and name.",
+  "description": "在聊天输入框旁养一只 Cookie——蓝眼睛重点色长毛猫，带云朵大围脖（大小与毛的厚度可调）、扑鼠标、伸懒腰和优雅踱步。",
   "entry": "main.js",
   "settingsHtml": "settings.html",
-  "whenToUse": "When the user wants a blue-eyed colorpoint cat (shared look of colorpoint ragdoll, Siamese and pointed Siberian / Neva cats) as a chat pet, or wants to customize its fur, pattern, eyes, collar or name.",
-  "releaseNotes": "重点色围脖升级为伊布同款云朵大毛领：360°整圈蓬松奶油色绒毛，向两侧蓬出脸颊、大圆毛瓣裹着下巴，胸前圆润不遮腿；其他花纹与宠物不受影响。",
+  "whenToUse": "当用户想养一只蓝眼睛重点色长毛猫桌宠（Cookie），或想调整它的围脖大小、毛厚度、尺寸、毛色、项圈和名字时使用。",
+  "releaseNotes": "Cookie 专版 0.6.0：设置页 6 滑块自由调（尺寸上限 180%、身长 70%–160%、围脖大小、毛的厚度、瞳孔大小 50%–200% 夜晚留蓝环、踱步距离 40–400px）；扑鼠标前摇原地慢摆不鬼畜、最后真腾空扑到鼠标位置并停在那里；踱步跟脚四拍不滑步；小狗小鱼与多余花纹彻底删除。",
   "mcpApps": {
     "ui": {
       "resources": [
@@ -52,44 +52,44 @@
         "overhang": 24,
         "hitArea": [
           {
-            "x": 33,
-            "y": 20
+            "x": 14,
+            "y": 6
           },
           {
-            "x": 44,
-            "y": 15
+            "x": 32,
+            "y": 2
           },
           {
-            "x": 52,
-            "y": 15
+            "x": 64,
+            "y": 2
           },
           {
-            "x": 63,
-            "y": 20
+            "x": 82,
+            "y": 6
           },
           {
-            "x": 72,
-            "y": 34
+            "x": 92,
+            "y": 24
           },
           {
-            "x": 74,
-            "y": 56
+            "x": 94,
+            "y": 50
           },
           {
-            "x": 66,
+            "x": 90,
             "y": 72
           },
           {
-            "x": 30,
+            "x": 6,
             "y": 72
           },
           {
-            "x": 22,
-            "y": 56
+            "x": 2,
+            "y": 50
           },
           {
-            "x": 24,
-            "y": 34
+            "x": 4,
+            "y": 24
           }
         ],
         "menu": [
@@ -124,7 +124,7 @@
   "tools": [
     {
       "name": "pet_profile",
-      "description": "Read or save this instance’s pet (cat, dog or fish), its appearance and name, perch position, and the date of its last morning stretch for the pet and wardrobe pages.",
+      "description": "Read or save Cookie’s settings (nickname, cat size, ruff size and fur thickness, fur and eye colors, collar, perch position and last morning date).",
       "parameters": {
         "type": "object",
         "properties": {
@@ -165,158 +165,63 @@
               "catSize": {
                 "type": "string",
                 "maxLength": 3,
-                "description": "Cat size percentage string from 80 to 150 in steps of 5 (default 100)."
+                "description": "Cat size percentage string from 80 to 180 in steps of 5 (default 100)."
+              },
+              "ruffSize": {
+                "type": "string",
+                "maxLength": 3,
+                "description": "Cloud ruff size percentage string from 50 to 150 in steps of 5 (default 100)."
+              },
+              "ruffThick": {
+                "type": "string",
+                "maxLength": 3,
+                "description": "Cloud ruff fur thickness percentage string from 50 to 150 in steps of 5 (default 100)."
               },
               "fur": {
                 "type": "string",
-                "maxLength": 24
+                "maxLength": 24,
+                "description": "Base coat colour as #rrggbb."
               },
               "eyes": {
                 "type": "string",
-                "maxLength": 24
+                "maxLength": 24,
+                "description": "Iris colour as #rrggbb."
               },
               "collar": {
                 "type": "string",
-                "maxLength": 24
+                "enum": [
+                  "none",
+                  "bell",
+                  "bow",
+                  "scarf"
+                ]
               },
               "pattern": {
                 "type": "string",
-                "maxLength": 24
+                "enum": [
+                  "point"
+                ]
               },
               "pet": {
                 "type": "string",
-                "maxLength": 24
+                "enum": [
+                  "cat"
+                ]
               },
-              "dogName": {
+              "pupilSize": {
                 "type": "string",
-                "maxLength": 24
+                "maxLength": 3,
+                "description": "Black pupil size percentage string from 50 to 200 in steps of 5 (default 100)."
               },
-              "dogEars": {
-                "enum": [
-                  "hanging",
-                  "long",
-                  "short",
-                  "woolly",
-                  "button",
-                  "small",
-                  "tall",
-                  "round"
-                ]
-              },
-              "dogTail": {
-                "enum": [
-                  "short",
-                  "thin",
-                  "curl",
-                  "pompon",
-                  "plume"
-                ]
-              },
-              "dogHair": {
-                "enum": [
-                  "none",
-                  "curls",
-                  "tuft"
-                ]
-              },
-              "dogPattern": {
-                "enum": [
-                  "solid",
-                  "patch",
-                  "mask",
-                  "blaze",
-                  "muzzle",
-                  "saddle",
-                  "spots",
-                  "patches"
-                ]
-              },
-              "dogFur": {
+              "strollDist": {
                 "type": "string",
-                "description": "Colour as #rrggbb.",
-                "maxLength": 24
+                "maxLength": 3,
+                "description": "Stroll target distance in px string from 40 to 400 in steps of 10 (default 140)."
               },
-              "dogAccent": {
+              "bodyLength": {
                 "type": "string",
-                "description": "Colour of ears, hair and markings as #rrggbb.",
-                "maxLength": 24
-              },
-              "dogCollar": {
-                "type": "string",
-                "maxLength": 24
-              },
-              "fishName": {
-                "type": "string",
-                "maxLength": 24
-              },
-              "fishBody": {
-                "enum": [
-                  "round",
-                  "oval",
-                  "tall",
-                  "slim",
-                  "whale"
-                ]
-              },
-              "fishEyes": {
-                "enum": [
-                  "big",
-                  "small",
-                  "lazy"
-                ]
-              },
-              "fishTail": {
-                "enum": [
-                  "round",
-                  "fork",
-                  "skirt",
-                  "veil",
-                  "fluke"
-                ]
-              },
-              "fishFin": {
-                "enum": [
-                  "small",
-                  "sail",
-                  "wavy",
-                  "spiky",
-                  "none"
-                ]
-              },
-              "fishExtra": {
-                "enum": [
-                  "none",
-                  "whiskers",
-                  "spines",
-                  "spout"
-                ]
-              },
-              "fishPattern": {
-                "enum": [
-                  "solid",
-                  "belly",
-                  "bands",
-                  "mask",
-                  "patches",
-                  "spots",
-                  "halves",
-                  "back"
-                ]
-              },
-              "fishColor": {
-                "type": "string",
-                "description": "Colour as #rrggbb.",
-                "maxLength": 24
-              },
-              "fishAccent": {
-                "type": "string",
-                "description": "Colour of the markings as #rrggbb.",
-                "maxLength": 24
-              },
-              "fishTrim": {
-                "type": "string",
-                "description": "Colour of the edge of the fins as #rrggbb.",
-                "maxLength": 24
+                "maxLength": 3,
+                "description": "Body length percentage string from 70 to 160 in steps of 5 (default 100)."
               }
             },
             "additionalProperties": false

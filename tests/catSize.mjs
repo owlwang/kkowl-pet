@@ -105,7 +105,14 @@ try {
   assert(afterMenu[1].count > before[1].count, 'menu size-up should enlarge the cat immediately')
 
   await page.screenshot({ path: resolve(root, 'previews/cat-size-check.png') })
-  console.log('PASS catSize 80/100/150 area, no clipping, stable paws, and size-up menu persistence')
+  // Repeated size-up must cap at 180% (new maximum).
+  for (let i = 0; i < 12; i++) {
+    await page.evaluate(() => frames_[1].contentWindow.postMessage({ type: 'cindy:composer-pet', version: 1, event: { kind: 'menu', id: 'size-up' } }, '*'))
+    await page.waitForTimeout(120)
+  }
+  const finalSizes = await page.evaluate(() => window.writes.map(w => w.catSize).filter(Boolean).map(Number))
+  assert(finalSizes.length > 0 && Math.max(...finalSizes) === 180 && finalSizes.every(v => v <= 180), 'size-up menu reaches and caps at 180%: ' + finalSizes.join(','))
+  console.log('PASS catSize 80/100/150 area, no clipping, stable paws, size-up persistence and 180% cap')
 } finally {
   await browser.close()
 }

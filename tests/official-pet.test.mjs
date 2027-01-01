@@ -616,10 +616,11 @@ test('main.js keeps legacy get/update/land/morning compatible without disturbing
   assert.equal(wardrobeRead.ok, true);
   assert.equal('lease' in wardrobeRead.result.structuredContent.state, false);
 
-  const updated = await main.callTool('pet_profile', { operation: 'update', patch: { nickname: 'Mochi', pet: 'dog' } });
+  const updated = await main.callTool('pet_profile', { operation: 'update', patch: { nickname: 'Mochi', ruffSize: '125' } });
   assert.equal(updated.ok, true);
   assert.equal(updated.result.structuredContent.state.value.nickname, 'Mochi');
-  assert.equal(updated.result.structuredContent.state.value.pet, 'dog');
+  assert.equal(updated.result.structuredContent.state.value.ruffSize, '125');
+  assert.equal(updated.result.structuredContent.state.value.pet, 'cat');
 
   const landed = await main.callTool('pet_profile', { operation: 'land', ratio: 0.42, at: 1_700_000_000_000 });
   assert.equal(landed.ok, true);
@@ -631,7 +632,7 @@ test('main.js keeps legacy get/update/land/morning compatible without disturbing
   assert.equal(sideAttempt.ok, true);
   assert.deepEqual(sideAttempt.result.structuredContent.state.lease, { active: false });
   assert.equal(sideAttempt.result.structuredContent.state.value.nickname, 'Mochi');
-  assert.equal(sideAttempt.result.structuredContent.state.value.pet, 'dog');
+  assert.equal(sideAttempt.result.structuredContent.state.value.ruffSize, '125');
   assert.equal(sideAttempt.result.structuredContent.state.perch.ratio, 0.42);
 });
 
@@ -885,8 +886,8 @@ test('pet.html migrates across 4-view multi-window setup, syncs perch without 1-
   assert.equal(w1Main.isEffectivelyShown(), true);
   assert.equal(w1Main.getHostLeft(), 160); // 0.8 * 200
 
-  // Update wardrobe (cat -> dog) and perch (ratio -> 0.25) while Window 2 is standby.
-  await main.callTool('pet_profile', { operation: 'update', patch: { pet: 'dog', dogName: 'Biscuit' } });
+  // Update Cookie's ruff settings and perch (ratio -> 0.25) while Window 2 is standby.
+  await main.callTool('pet_profile', { operation: 'update', patch: { collar: 'bell', ruffThick: '120' } });
   await main.callTool('pet_profile', { operation: 'land', ratio: 0.25, at: 1_700_000_001_000 });
 
   // Focus moves from Window 1 to Window 2.

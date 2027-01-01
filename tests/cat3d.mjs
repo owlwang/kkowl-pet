@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
 import { lab } from './cat3dLab.mjs'
 
-const profile = { fur: '#db8a47', eyes: '#9cdd85', pattern: 'tabby', collar: 'bell' }
+const profile = { fur: '#e69a50', eyes: '#5d88b5', pattern: 'point', collar: 'bell' }
 const l = await lab([{ profile }], { columns: 1, live: true })
 const { page, send, inside, noise } = l
 const wait = ms => page.waitForTimeout(ms)
@@ -49,7 +49,7 @@ assert.deepEqual(await shown(), [false, true]); await page.evaluate(() => { wind
 
 // The graphics process may restart at any time. The cat lives on, and is back with the context.
 const lose = async () => { await inside(0, () => window.lose()); await wait(150); assert.equal(await draws(100), 0) }
-const restore = async () => { await inside(0, () => window.restore()); await wait(250); await sees(); assert.equal(await inside(0, () => window.drawn.uPattern[0]), 1, 'lost its coat') }
+const restore = async () => { await inside(0, () => window.restore()); await wait(250); await sees(); assert.equal(await inside(0, () => window.drawn.uPattern[0]), 5, 'lost its colorpoint coat') }
 await lose()
 await send(0, { kind: 'tap', x: 56, y: 51 }); await wait(500)
 assert(await has('[data-reaction=back]'), 'deaf while the picture is gone')

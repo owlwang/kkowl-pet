@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createHunt } from '../hunt.ts'
 
 function bench(opts = {}) {
-  let idle = true, canManualFlag = true, mouseOffset = 150, fresh = true
+  let idle = true, canManualFlag = true, mouseOffset = 150, fresh = true, strollPx = 140
   let curLeft = 200, minB = 0, maxB = 600
   const moves = []
   const reactions = [], clips = [], sides = []
@@ -19,6 +19,7 @@ function bench(opts = {}) {
     lastOffsetX: () => mouseOffset,
     aimAtPointer() {},
     surface: () => ({ left: curLeft, minLeft: minB, maxLeft: maxB }),
+    strollDist: () => strollPx,
     moveTo(x) { curLeft = x; moves.push(x) },
     playClip(clip, side) { clips.push({ dur: clip.ms, hasHop: !!clip.hop?.length, side }); sides.push(side) },
     playReaction(name, side) { reactions.push(name); sides.push(side) },
@@ -27,6 +28,7 @@ function bench(opts = {}) {
   return {
     h, reactions, clips, sides, moves,
     setBounds(a, b) { minB = a; maxB = b },
+    setStrollDist(v) { strollPx = v },
     advance(ms) { h.advance(ms) },
     runFor(ms, step = 16.7) { for (let t = 0; t < ms && h.running; t += step) h.advance(Math.min(step, ms - t)) },
     runUntilDone(maxMs = 30_000) {
@@ -48,16 +50,36 @@ test('never auto-starts while busy', () => {
   assert.equal(b.h.running, false)
 })
 
-test('in-place hunt toward right-side mouse faces right, plays pounce hop and finishes', () => {
+test('pounce stays in place during wind-up then flies to right-side mouse position', () => {
   const b = bench()
   b.setMouse(60)
   assert.equal(b.h.manual(), true)
+  b.runFor(1600) // stalk 900 + wiggle 960 wind-up -> still in place
+  assert.equal(b.moves.length, 0, 'wind-up must never move canvas position')
   b.runUntilDone()
   assert(b.clips.some(c => c.hasHop), 'plays pounceFly with hop')
-  assert(b.sides.every(s => s === 1 || s === -1))
-  // All directional clips/reactions target right (side 1)
   assert(b.sides.every(s => s === 1), 'faces and acts toward right-side mouse')
+  assert(Math.abs(b.moves.at(-1) - 260) < 1, `lands at mouse position (origin 200 + offset 60 -> ~260, got ${b.moves.at(-1)?.toFixed(1)})`)
   assert(b.reactions.includes('caught'))
+})
+
+test('pounce ballistic lunge is smooth and non-teleporting on both left and right, caps at max bound range', () => {
+  for (const [off, expected] of [[150, 350], [-150, 50], [400, 200 + 260]]) {
+    const b = bench()
+    b.setMouse(off)
+    assert.equal(b.h.manual(), true)
+    b.runUntilDone()
+    assert(Math.abs(b.moves.at(-1) - expected) < 1, `offset ${off} lands at ${expected} (got ${b.moves.at(-1)?.toFixed(1)})`)
+    let maxStep = 0
+    for (let i = 1; i < b.moves.length; i++) maxStep = Math.max(maxStep, Math.abs(b.moves[i] - b.moves[i - 1]))
+    assert(maxStep < 11, `lunge per-16.7ms step smooth (<11px), got ${maxStep.toFixed(2)}`)
+    // Monotonic during lunge (no back-and-forth snap during flight).
+    const startL = b.moves[0]
+    for (let i = 1; i < b.moves.length; i++) {
+      const dir = expected >= startL ? 1 : -1
+      assert((b.moves[i] - b.moves[i - 1]) * dir >= -1e-9, 'lunge never jumps backward mid-flight')
+    }
+  }
 })
 
 test('mouse on left side faces and acts toward left (side -1)', () => {
@@ -99,6 +121,7 @@ test('typing interrupt stops in place without position operations', () => {
   const b = bench()
   assert.equal(b.h.manual(), true)
   b.runFor(800)
+  assert.equal(b.moves.length, 0, 'no position change before interrupt during wind-up')
   b.h.interrupt('typing')
   assert.equal(b.h.running, false)
   assert(b.reactions.at(-1) === '<stop>')
@@ -184,4 +207,43 @@ test('auto idle stroll triggers when mouse in stroll range and skipped when out 
   assert.notEqual(narrow.h.sequence, 'stroll', 'too little ledge room falls back to stretch/pounce')
   narrow.h.interrupt('hidden')
   assert.equal(narrow.h.stroll(), false, 'manual stroll also refuses when no walkable room')
+})
+
+test('stroll distance honors configurable strollDist px and ledge bounds', () => {
+  const b = bench()
+  b.setStrollDist(300)
+  b.setBounds(-200, 600)
+  b.setMouse(-50) // mouse only slightly left: configured distance still drives how far it walks
+  assert.equal(b.h.stroll(), true)
+  b.runUntilDone(60_000)
+  assert(Math.abs(Math.min(...b.moves) - (-100)) < 1, `walks configured ~300px left from origin 200 (min ${Math.min(...b.moves).toFixed(1)})`)
+  assert.equal(b.moves.at(-1), 200, 'returns to exact origin after 300px stroll')
+
+  b.setStrollDist(50)
+  b.setMouse(50)
+  b.moves.length = 0
+  assert.equal(b.h.stroll(), true)
+  b.runUntilDone(60_000)
+  assert(Math.max(...b.moves) > 245 && Math.max(...b.moves) < 256, `short 50px stroll reaches ~250px (max ${Math.max(...b.moves).toFixed(1)})`)
+  assert.equal(b.moves.at(-1), 200)
+
+  b.setStrollDist(400)
+  b.setBounds(150, 230) // narrow ledge: 400px request clamps to left bound 150 -> 50px walk inside bounds
+  b.moves.length = 0
+  assert.equal(b.h.stroll(), true)
+  b.runUntilDone(60_000)
+  assert(Math.max(...b.moves) <= 230 && Math.min(...b.moves) >= 150, 'never walks past ledge bounds')
+  assert.equal(b.moves.at(-1), 200)
+})
+
+test('touch interrupt during airborne lunge stops all further position posts', () => {
+  const b = bench()
+  b.setMouse(140)
+  b.h.manual()
+  b.runFor(2100) // inside pounceFly flight (wind-up 1860 + 240ms)
+  assert(b.moves.length > 3, 'lunge already moving position')
+  const count = b.moves.length
+  b.h.interrupt('touch')
+  b.advance(1000)
+  assert.equal(b.moves.length, count, 'zero position posts after touch interrupt')
 })

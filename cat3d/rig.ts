@@ -125,7 +125,7 @@ export type Root = {
   drift: { x: number, y: number }         // how far the whole page moved since the last frame
 }
 export type HeadPose = { yaw: number, pitch: number, roll: number, ears: number[] } // ears: L out, L back, R out, R back
-export type Extras = { collar: number, bell: number, bow: number, scarf: number, pads: number[], ruff?: boolean }
+export type Extras = { collar: number, bell: number, bow: number, scarf: number, pads: number[], ruff?: boolean, ruffSize?: number, ruffThick?: number, bodyLength?: number }
 
 // Materials 0–4 are told apart in the shader, the rest index the palette directly.
 const FUR = 0, EAR = 2, LEG = 3, BRUSH = 4, RED = 5, SCARF = 7, BOW = 8, CLAPPER = 10, WING = 11
@@ -157,8 +157,6 @@ const skull = shell(24, 36, p => {
 /** Everything one kind of pet does not share with another. */
 export type Animal = {
   look(profile: Profile, dark: boolean): Look
-  /** Switches on its own markings and features in the shader. */
-  shader?: string
   poses: Record<PoseName, Float64Array>
   /** Scale of the head with all that is on it. */
   size?: number
@@ -230,8 +228,8 @@ function facing(yaw: number) {
 }
 const xyz = (c: ArrayLike<number>, i = 0): V3 => [c[i], c[i + 1], c[i + 2]]
 
-// Longhair colorpoint bandana ruff: triangular chest bib draping to a soft point in front,
-// tapering along the neck sides and nearly vanishing into the nape fur (never a full collar ring).
+// Longhair colorpoint cloud collar placement on the spine (chest -> neck blend and axis uprightness).
+// Outer spread is scaled by ruffSize, fur plumpness by ruffThick; both default to 1 (the Eevee-scale look).
 const RUFF_K = .42, RUFF_VERT = .64
 
 export function createRig(animal: Animal) {
@@ -287,7 +285,8 @@ export function createRig(animal: Animal) {
    * and whose bottom rests on the chest fur, so there are no open rims. FUR m=0, detail=5 (tagged data.b=0.5
    * like body detail=6 so collar-body seams draw no black line; head m=1 keeps its natural chin contour).
    */
-  function neckRuff(chest: number[], neck: number[], yaw: number) {
+  function neckRuff(chest: number[], neck: number[], yaw: number, ruffSize = 1, ruffThick = 1) {
+    const sk = Math.min(1.5, Math.max(.5, ruffSize)), tk = Math.min(1.5, Math.max(.5, ruffThick))
     const centre = mix(xyz(chest), xyz(neck), RUFF_K), rawAxis = unit(add(xyz(neck), xyz(chest), -1)), axis = unit(mix(rawAxis, [0, 1, 0], RUFF_VERT))
     const f0 = facing(yaw)(0, 0, 1), fore = unit(add(f0, axis, -dot(f0, axis))), left = cross(axis, fore)
     const RINGS = 24, COLS = 108, BA = 72, BH = 56, H_MIN = -34, H_MAX = 22, TAU = Math.PI * 2
@@ -320,24 +319,28 @@ export function createRig(animal: Animal) {
       return (v00 * (1 - ta) + v10 * ta) * (1 - tb) + (v01 * (1 - ta) + v11 * ta) * tb
     }
     // 8 control points in (radial, height) for azimuth a, ordered counter-clockwise from the outermost belly.
+    // At sk = 1 and tk = 1 every coordinate equals the hand-tuned Eevee-scale default exactly.
     const LOBES = 9
     const ctrl = (a: number): [number, number][] => {
       const petal = Math.pow(.5 + .5 * Math.cos(LOBES * a), 1.2), front = Math.max(0, Math.cos(a)), side = Math.abs(Math.sin(a)), back = Math.max(0, -Math.cos(a))
-      // Plump cloud-torus proportions: widest beside the lower cheeks, bottom rim lifted above the front legs.
-      const rOuter = 28.0 + 3.6 * side + 2.0 * front - .4 * back + 3.4 * petal
-      const hTop = 6.8
-      const hBot = (-8.6 - 3.0 * front - .6 * side + 1.8 * back) - 2.6 * petal
-      const hMid = -2.6 - .9 * petal
-      const rTopIn = surfR(a, hTop) - 2.8, rBotIn = surfR(a, hBot) + 1.6, rInner = surfR(a, hMid) - 4.2
+      const rOuterDefault = 28.0 + 3.6 * side + 2.0 * front - .4 * back + 3.4 * petal
+      // Size scales the fur overhang beyond the body surface, so even 50% sits outside the body fur and never sinks in.
+      const rBody = surfR(a, -2.6), rOuter = rBody + (rOuterDefault - rBody) * sk + (tk - 1) * 6.0
+      const hTop = 6.8 // stays tucked inside the lower skull so the chin never separates from the collar
+      const hBotBase = -8.6 - 3.0 * front - .6 * side + 1.8 * back
+      const hBot = hTop + (hBotBase - hTop) * (.75 + .25 * sk) - 2.6 * petal * (.4 + .6 * tk)
+      const hMid = -2.6 - .9 * petal * (.5 + .5 * tk)
+      const rTopIn = surfR(a, hTop) - 2.8, rBotIn = surfR(a, hBot) + 1.6, rInner = surfR(a, hMid) - (4.2 + 4.0 * (tk - 1))
+      const c1R = 1.3 + (tk - 1) * 1.4, c7R = .5 + (tk - 1) * 1.6
       return [
         [rOuter, hMid],
-        [rOuter - 1.3, hMid + (hTop - hMid) * .58],
+        [rOuter - c1R, hMid + (hTop - hMid) * .58],
         [(rTopIn + rOuter) * .52 + 1.0, hTop],
         [rTopIn, hTop - 1.0],
         [rInner, hMid - (hMid - hBot) * .35],
         [rBotIn, hBot],
         [rBotIn + (rOuter - rBotIn) * .56, hBot + (hMid - hBot) * .18],
-        [rOuter - .5, hBot + (hMid - hBot) * .45],
+        [rOuter - c7R, hBot + (hMid - hBot) * .45],
       ]
     }
     // Precompute the 8 control points, lobe factor and cross-section centroid once per column (called every frame).
@@ -479,6 +482,29 @@ export function createRig(animal: Animal) {
 
   function build(c: Float64Array, root: Root, head: HeadPose, extra: Extras, dt: number, loose: number) {
     verts = 0; grids = []
+    const bodyK = Math.max(.7, Math.min(1.6, extra.bodyLength ?? 1))
+    if (Math.abs(bodyK - 1) > 1e-6) {
+      // Lengthen/shorten along the true spine axis (H->C) so sitting and standing torsos both elongate;
+      // skull and paws keep their size, hind paws stay anchored, front paws slide along the ground (y unchanged).
+      const cc = c.slice()
+      const hx = c[H]!, hy = c[H + 1]!, hz = c[H + 2]!
+      const sx = c[C]! - hx, sy = c[C + 1]! - hy, sz = c[C + 2]! - hz
+      const sl = Math.hypot(sx, sy, sz) || 1, ux = sx / sl, uy = sy / sl, uz = sz / sl
+      for (const idx of [M, C, N, HEAD]) {
+        const vx = c[idx]! - hx, vy = c[idx + 1]! - hy, vz = c[idx + 2]! - hz
+        const a = vx * ux + vy * uy + vz * uz, d = (bodyK - 1) * a
+        cc[idx] = c[idx]! + ux * d; cc[idx + 1] = c[idx + 1]! + uy * d; cc[idx + 2] = c[idx + 2]! + uz * d
+      }
+      const chestZShift = cc[C + 2]! - c[C + 2]!
+      for (const side of [0, 1]) {
+        const fs = FS + side * 4, fp = FP + side * 3
+        // Shoulders elongate along spine axis too; front paws move forward horizontally by the same ground shift.
+        const svx = c[fs]! - hx, svy = c[fs + 1]! - hy, svz = c[fs + 2]! - hz, sa = svx * ux + svy * uy + svz * uz, sd = (bodyK - 1) * sa
+        cc[fs] = c[fs]! + ux * sd; cc[fs + 1] = c[fs + 1]! + uy * sd; cc[fs + 2] = c[fs + 2]! + uz * sd
+        cc[fp + 2] = c[fp + 2]! + chestZShift
+      }
+      c = cc
+    }
     const cr = Math.cos(root.roll), sr = Math.sin(root.roll)
     // Cat space → view space. `k` blends hips (0) to shoulders (1).
     const place = (p: V3, yaw: number, k: number): V3 => {
@@ -498,7 +524,7 @@ export function createRig(animal: Animal) {
     // "Up" of the first ring points away from the belly, so coats keep their side.
     const [ux, uy, uz] = facing(root.hip)(...cross(add(xyz(c, M), xyz(c, H), -1), add(xyz(c, HJ+4), xyz(c, HJ), -1)))
     hose(spine, 26, 20, FUR, [ux*cr - uy*sr, ux*sr + uy*cr, uz], extra.ruff ? 6 : 0, 1, rump)
-    if (extra.ruff) neckRuff(chest, neck, root.chest)
+    if (extra.ruff) neckRuff(chest, neck, root.chest, extra.ruffSize ?? 1, extra.ruffThick ?? 1)
 
     const body = facing(root.chest), front = body(0, 0, 1)
     for (const [side, m] of [[0, -1], [1, 1]]) {

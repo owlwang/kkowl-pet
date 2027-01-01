@@ -20,11 +20,15 @@ export function daylightFactor(hour: number): number {
  * which fills most of an ~8.2 half-width round eye while keeping a soft blue ring and double catchlights.
  * A tiny mood nod keeps focus/alert expressions alive without overriding light.
  */
-export function colorpointPupil(daylight: number, moodWide = 2.02, moodHigh = 3.22): [number, number] {
+/** Safety ceiling on pupil half-radii so even 200% user scale keeps a soft blue iris ring (aperture ~8.2). */
+export const PUPIL_MAX_X = 6.2, PUPIL_MAX_Y = 6.5
+
+export function colorpointPupil(daylight: number, moodWide = 2.02, moodHigh = 3.22, scale = 1): [number, number] {
   const l = Math.max(0, Math.min(1, daylight))
   const dayX = 2.0, dayY = 2.35, nightX = 5.2, nightY = 5.6
   const moodRatio = Math.max(.85, Math.min(1.12, moodHigh / 3.22)) - 1
-  const px = (nightX + (dayX - nightX) * l) * (1 + moodRatio * .45)
-  const py = (nightY + (dayY - nightY) * l) * (1 + moodRatio * .35)
-  return [px, py]
+  const k = Math.max(.4, Math.min(2.2, Number.isFinite(scale) ? scale : 1))
+  const px = (nightX + (dayX - nightX) * l) * k * (1 + moodRatio * .45)
+  const py = (nightY + (dayY - nightY) * l) * k * (1 + moodRatio * .35)
+  return [Math.min(PUPIL_MAX_X, px), Math.min(PUPIL_MAX_Y, py)]
 }

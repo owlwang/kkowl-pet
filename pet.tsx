@@ -76,7 +76,7 @@ const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
 // grow around the paws instead of shifting the saved perch.
 const ORIGIN_X_CSS = 41 * 38 / 86, FOOT_ANCHOR_X = 25 + ORIGIN_X_CSS
 let appliedSize = ''
-const sizeScale = () => cat.pet === 'cat' ? clamp(Number(cat.catSize) / 100 || 1, .8, 1.5) : 1
+const sizeScale = () => cat.pet === 'cat' ? clamp(Number(cat.catSize) / 100 || 1, .8, 1.8) : 1
 function applySize(force = false) {
   const k = cat.pet === 'cat' ? sizeScale() : 1, key = `${cat.pet}:${k}`
   if (!force && appliedSize === key) return
@@ -114,7 +114,15 @@ const hunt = createHunt({
     player.aimPointer((canvasX - body.offsetLeft) / k, (lastPointerCanvasY - body.offsetTop) / k)
   },
   playClip(clip, side) { player.custom(clip, side) },
-  hopScale: () => Math.min(1.4, 1.55 / (sizeScale() * sizeScale())),
+  hopScale: () => {
+    const k = sizeScale(), base = Math.min(1.4, 1.55 / (k * k))
+    // Above 150%, keep extra hop lift modest in screen px so tall ears and stretched tail clear the 96px frame.
+    if (k <= 1.5) return base
+    const screenHopPx = Math.max(4.2, 14.9 - (k - 1.5) * 30), cap = screenHopPx / (32 * (38 / 86) * k)
+    return Math.min(base, cap)
+  },
+  catScale: sizeScale,
+  strollDist: () => Number(cat.strollDist) || 140,
   surface: () => ({ left, minLeft: 0, maxLeft }),
   moveTo(nextLeft) {
     // Never fight the host or user's hand; only post non-settled positions so saved perch stays untouched.
@@ -410,7 +418,7 @@ window.addEventListener('message', message => {
     case 'menu':
       if (event.id === 'size-up' || event.id === 'size-down') {
         const current = Number(cat.catSize)
-        const next = clamp(current + (event.id === 'size-up' ? 10 : -10), 80, 150)
+        const next = clamp(current + (event.id === 'size-up' ? 10 : -10), 80, 180)
         if (next !== current) {
           const patch = { catSize: String(next) }
           cat = { ...cat, ...patch }

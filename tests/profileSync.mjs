@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { dogEars, dogHairs, dogPatterns, dogTails, fishBodies, fishExtras, fishEyes, fishFins, fishPatterns, fishTails, initial, presets, profile } from '../profile.ts'
+import { collars, initial, pointCoat, profile } from '../profile.ts'
 import { canReload, createProfileReader, sameAppearance, sameProfile } from '../profileSync.ts'
 
-test('a rename needs no SVG update, but each visual field does', () => {
-  assert(sameAppearance(initial, { ...initial }))
-  assert(sameAppearance(initial, { ...initial, nickname: '团子' }))
-  for (const [key, value] of Object.entries(presets[1])) {
-    assert(!sameAppearance(initial, { ...initial, [key]: value }), key)
+test('appearance comparison covers colorpoint coat fields only', () => {
+  assert(sameAppearance(pointCoat, { ...pointCoat }))
+  assert(sameAppearance(pointCoat, { ...pointCoat }))
+  for (const patch of [{ fur: '#1c1b21' }, { eyes: '#77c6ff' }, { collar: 'bell' }]) {
+    assert(!sameAppearance(pointCoat, { ...pointCoat, ...patch }), JSON.stringify(patch))
   }
 })
 
@@ -28,10 +28,10 @@ test('a late read cannot block, overwrite or unlock a newer read', async () => {
       await reader.refresh(async () => { extraReads++; return initial }, apply)
       assert.equal(extraReads, 0)
     }
-    fresh.resolve({ ...initial, nickname: '团子' })
+    fresh.resolve({ ...initial, nickname: 'Cookie' })
     await second
     if (!oldFirst) await finishOld()
-    assert.deepEqual(applied, ['团子'])
+    assert.deepEqual(applied, ['Cookie'])
   }
 })
 
@@ -65,14 +65,45 @@ test('background sync only runs for clean drafts, preserving pending saves and r
   }
 })
 
-test('the pet, the dog and the fish', () => {
+test('profile is colorpoint-only and migrates legacy dog, fish and non-point configs to Cookie', () => {
   assert.deepEqual(profile({}), initial)
-  assert.equal(profile({}).pet, 'cat')
-  assert(sameProfile(initial, { ...initial })); for (const [key, value] of [['nickname', 'x'], ['pet', 'dog'], ['dogName', 'x'], ['dogEars', 'round'], ['dogTail', 'curl'], ['dogFur', '#000000'], ['dogCollar', 'bow'], ['pet', 'fish'], ['fishName', 'x'], ['fishBody', 'whale'], ['fishFin', 'none'], ['fishEyes', 'lazy'], ['fishColor', '#000000']]) assert(!sameProfile(initial, { ...initial, [key]: value }), key)
-  const odd = profile({ pet: 'bird', dogEars: 'toString', dogTail: 'brush', dogHair: 'fringe', dogPattern: 'plaid', dogFur: 'red', dogAccent: 7, dogCollar: 1, dogName: ' a\nb ', fishBody: 'shark', fishEyes: 'three', fishTail: 7, fishFin: 'toString', fishExtra: 'legs', fishPattern: 'plaid', fishColor: 'blue', fishAccent: null, fishTrim: '#12', fishName: ' c\td ' })
-  assert.deepEqual(odd, { ...initial, dogName: 'a b', fishName: 'c d' })
-  const { dogEars: ears, dogTail: tail, dogHair: hair, dogPattern: pattern, ...rest } = JSON.parse(readFileSync(new URL('../ghost.json', import.meta.url))).tools[0].parameters.properties.patch.properties
-  assert.deepEqual([ears.enum, tail.enum, hair.enum, pattern.enum], [dogEars, dogTails, dogHairs, dogPatterns])
-  assert.deepEqual(['fishBody', 'fishEyes', 'fishTail', 'fishFin', 'fishExtra', 'fishPattern'].map(key => rest[key].enum), [fishBodies, fishEyes, fishTails, fishFins, fishExtras, fishPatterns])
-  assert.deepEqual(Object.keys(rest).filter(key => key.startsWith('fish')).sort(), Object.keys(initial).filter(key => key.startsWith('fish')).sort())
+  const legacyDog = profile({ pet: 'dog', pattern: 'tabby', dogName: '豆豆', dogEars: 'long', fishName: '大蓝', nickname: ' Cookie\n ' })
+  assert.equal(legacyDog.pet, 'cat')
+  assert.equal(legacyDog.pattern, 'point')
+  assert.equal(legacyDog.nickname, 'Cookie')
+  for (const gone of ['dogName', 'dogEars', 'fishName']) assert(!(gone in legacyDog), gone + ' removed')
+  const legacyCat = profile({ pet: 'cat', pattern: 'calico', fur: '#E69A50', eyes: '#77C6FF' })
+  assert.equal(legacyCat.pattern, 'point')
+  assert.equal(legacyCat.fur, '#e69a50')
+  assert.equal(legacyCat.eyes, '#77c6ff')
+
+  assert(sameProfile(initial, { ...initial }))
+  for (const [key, value] of [['nickname', 'x'], ['catSize', '120'], ['ruffSize', '120'], ['ruffThick', '80'], ['fur', '#000000'], ['eyes', '#000000'], ['collar', 'bow']]) {
+    assert(!sameProfile(initial, { ...initial, [key]: value }), key)
+  }
+})
+
+test('ruffSize and ruffThick validate percentage strings in 50–150% with step 5 and clamp safely', () => {
+  for (const key of ['ruffSize', 'ruffThick']) {
+    assert.equal(profile({ [key]: '50' })[key], '50')
+    assert.equal(profile({ [key]: '100' })[key], '100')
+    assert.equal(profile({ [key]: '150' })[key], '150')
+    assert.equal(profile({ [key]: '10' })[key], '50')
+    assert.equal(profile({ [key]: '999' })[key], '150')
+    assert.equal(profile({ [key]: '123' })[key], '125')
+    assert.equal(profile({ [key]: '100' })[key], '100')
+    for (const bad of ['abc', '', 120, null, undefined, {}]) assert.equal(profile({ [key]: bad })[key], '100', `${key} bad ${String(bad)}`)
+  }
+  assert.equal(profile({ catSize: '40' }).catSize, '80')
+  assert.equal(profile({ catSize: '180' }).catSize, '180')
+  assert.equal(profile({ catSize: '200' }).catSize, '180')
+})
+
+test('ghost.json patch schema matches colorpoint-only Profile keys and enums', () => {
+  const patch = JSON.parse(readFileSync(new URL('../ghost.json', import.meta.url), 'utf8')).tools.find(t => t.name === 'pet_profile').parameters.properties.patch
+  assert.equal(patch.additionalProperties, false)
+  assert.deepEqual(Object.keys(patch.properties).sort(), Object.keys(initial).sort())
+  assert.deepEqual(patch.properties.pet.enum, ['cat'])
+  assert.deepEqual(patch.properties.pattern.enum, ['point'])
+  assert.deepEqual(patch.properties.collar.enum, collars)
 })

@@ -2,6 +2,7 @@
 // bursting into a pounce, batting at what it caught and strolling back. Custom clips
 // are played on the stage's reaction slot and end naturally on their springs.
 import type { Clip } from './clips.ts'
+import { OFF, legSample, strollPhase, strollTurnMid, type StrollPlan } from './walkGait.ts'
 
 /** Lock eyes on the prey, drop low and hold still. `side` is mirrored by the stage. */
 export function stalkLock(): Clip {
@@ -13,7 +14,6 @@ export function stalkLock(): Clip {
     ear: [[80, 18, .3], [260, 28, .4], [700, 24], [900, 26]],
     otherEar: [[60, 10, .2], [220, 22, .3], [680, 18], [900, 22]],
     tail: [[0, -12], [260, -18], [600, -10], [900, -14]],
-    swish: { at: 180, ms: 700, power: 4, hz: 8 },
   }
 }
 
@@ -33,30 +33,31 @@ export function stalkStep(step: number): Clip {
   }
 }
 
-/** The signature rump wiggle before a pounce: weight sinks onto the hind legs. */
+/** Slow, deliberate pre-pounce weight shift (a few lazy hip sways, never a fast rump buzz). */
 export function wiggleReady(): Clip {
   return {
-    ms: 760,
-    pose: [[0, 'crouch'], [760, 'crouch']],
-    face: [[0, 'focus'], [480, 'wide'], [760, 'wide']],
-    back: [[0, 0, 0, 0, 1, 1], [220, 0, 0, 0, .96, 1.06], [480, 0, 0, 0, 1.03, .96], [700, 0, 0, 0, 1.08, .88], [760, 0, 0, 0, 1.08, .88]],
-    wag: { at: 40, ms: 660, power: 12, hz: 8 },
-    paw: [[80, 3, 0], [300, 5, -2], [600, 6, 0]],
-    otherPaw: [[100, 3, 0], [320, 5, -2], [620, 6, 0]],
-    pads: [[0, .3], [200, .7], [700, .8], [760, .8]],
-    ear: [[80, 26], [400, 32], [760, 34]],
-    otherEar: [[80, 24], [400, 30], [760, 32]],
-    tail: [[0, 10], [200, -22], [400, 18], [600, -18], [760, -8]],
+    ms: 960,
+    pose: [[0, 'crouch'], [960, 'crouch']],
+    face: [[0, 'focus'], [560, 'wide'], [960, 'wide']],
+    back: [[0, 0, 0, 0, 1, 1], [280, 0, 0, 0, 1.02, 1.0], [620, 0, 0, 0, 1.04, .96], [960, 0, 0, 0, 1.06, .94]],
+    wag: { at: 50, ms: 860, power: 5.0, hz: 2.1 },
+    paw: [[100, 3, 0], [420, 4.5, -1], [820, 5, 0], [960, 5, 0]],
+    otherPaw: [[120, 3, 0], [440, 4.5, -1], [840, 5, 0], [960, 5, 0]],
+    pads: [[0, .3], [260, .65], [900, .8], [960, .8]],
+    ear: [[80, 26], [480, 31], [960, 33]],
+    otherEar: [[80, 24], [480, 29], [960, 31]],
+    tail: [[0, 8], [280, -8], [560, 7], [820, -6], [960, -3]],
   }
 }
 
 /** Explosive take-off: gather and leap high with hind legs tucked, forepaws striking up and ahead. */
-export function pounceFly(hopScale = 1): Clip {
+export function pounceFly(hopScale = 1, compact = 1): Clip {
+  const c = Math.max(.4, Math.min(1, compact)), tScale = c
   return {
     ms: 560,
     own: [0, 560],
     lead: [[0, 0]],
-    turn: [[0, 44], [230, 52], [560, 38]],
+    turn: [[0, 44 * tScale], [230, 52 * tScale], [560, 38 * tScale]],
     pose: [[0, 'crouch'], [50, 'stand'], [110, 'leap'], [380, 'leap'], [450, 'crouch'], [560, 'crouch']],
     hop: [[30, 420, +(32 * hopScale).toFixed(2)]],
     face: [[0, 'wide'], [420, 'wide'], [560, 'alert']],
@@ -67,7 +68,7 @@ export function pounceFly(hopScale = 1): Clip {
     otherPads: [[0, .2], [80, .9], [370, .8], [510, .3], [560, .2]],
     ear: [[40, 8], [120, -28, .4], [340, -24], [560, -10]],
     otherEar: [[40, 8], [120, -26, .4], [340, -22], [560, -10]],
-    tail: [[0, -10], [110, 24], [240, 22], [420, 10], [560, 4]],
+    tail: [[0, -10 * c], [110, 24 * c], [240, 22 * c], [420, 10 * c], [560, 4 * c]],
   }
 }
 
@@ -105,7 +106,8 @@ export function batPrey(round: number): Clip {
  * Deep front-down cat stretch: sink the chest into bow, reach both forepaws well ahead,
  * close eyes in bliss with a tiny tongue peek and high tail, hold, then rise and sit back.
  */
-export function deepStretch(): Clip {
+export function deepStretch(compact = 1): Clip {
+  const c = Math.max(.35, Math.min(1, compact)), droop = 0
   return {
     ms: 3000,
     own: [0, 2800],
@@ -118,8 +120,9 @@ export function deepStretch(): Clip {
     pads: [[0, .2], [560, .6], [1960, .5], [2500, 0]],
     head: [[0, 0, 1], [480, 1, -2, 2, 0, 10], [900, 1, -4, 0, 0, 15], [1800, 1, -4, 0, 0, 15], [2160, 0, -2, 2, 0, 4], [2720, 0, 0]],
     back: [[350, 0, 0], [560, 0, 0, 0, .97, 1.06], [1500, 0, 0, 0, .96, 1.05], [2040, 0, 0, 0, 1, 1], [2380, 0, 0, 0, 1.03, .97], [2820, 0, 0]],
-    raise: [[100, 0], [450, 1], [2100, 1], [2560, 0]],
-    tail: [[0, 0], [600, -8], [1150, 8], [1700, -6], [2260, 0]],
+    raise: c === 1 ? [[100, 0], [450, 1], [2100, 1], [2560, 0]] : [[100, 0], [450, c * c], [1960, c * c], [2320, 0]],
+    tail: [[0, droop], [600, droop - 8 * c], [1150, droop + 8 * c], [1700, droop - 6 * c], [2260, droop]],
+    ...(c < 1 ? { curl: [[0, 0], [460, -(1 - c) * 38], [1960, -(1 - c) * 38], [2320, 0]] } : {}),
     charm: [540, .8],
   }
 }
@@ -144,47 +147,38 @@ export function strollLook(ms = 460): Clip {
  * Each paw spends ~64% of the cycle on the ground and 36% in a smooth forward arc, so it walks rather than trots.
  * `startTurn` / `endTurn` are signed relative to `side` so successive steps chain without yaw jumps.
  */
-export function strollWalk(ms: number, startTurn = 34, endTurn = 48): Clip {
-  const dur = Math.max(400, Math.round(ms)), T = 1280, SW = .36, n = Math.max(24, Math.ceil(dur / 45))
-  const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
-  const env = (t: number) => smooth(0, 300, t) * smooth(0, 320, dur - t)
-  const leg = (offset: number, liftH: number, reach: number): NonNullable<Clip['paw']> => {
-    const out: NonNullable<Clip['paw']> = []
+export function strollWalk(plan: StrollPlan, startTurn = 32, endTurn = 44, compact = 1): Clip {
+  const dur = Math.max(400, Math.round(plan.dur)), n = Math.max(40, Math.ceil(dur / 24))
+  const c = Math.max(.45, Math.min(1, compact)), tMid = strollTurnMid(c), tailAmp = 3.2 * c
+  const sampleLeg = (key: 'LF' | 'RF' | 'LH' | 'RH') => {
+    const out: NonNullable<Clip['paw']> = [], k = plan.reach
     for (let i = 0; i <= n; i++) {
-      const t = Math.round(dur * i / n), u = (((t / T - offset) % 1) + 1) % 1, e = env(t)
-      let fwd: number, lift: number
-      if (u < SW) {
-        const v = u / SW
-        fwd = reach * (2 * smooth(0, 1, v) - 1)
-        lift = liftH * Math.pow(Math.sin(Math.PI * v), 1.1)
-      } else {
-        const w = (u - SW) / (1 - SW)
-        fwd = reach * (1 - 2 * w)
-        lift = 0
-      }
-      out.push([t, 0, -lift * e, 0, 0, fwd * e])
+      const t = Math.round(dur * i / n), ph = strollPhase(t / dur, plan), { fwd, lift } = legSample(ph, OFF[key], k, plan.lift * c)
+      // Channel layout [ms, lateralX, -liftY, _, _, fwdZ]; pure function of gait phase so stance slope cancels ledge motion.
+      out.push([t, 0, -lift, 0, 0, fwd])
     }
     return out
   }
   const back: NonNullable<Clip['back']> = [], head: NonNullable<Clip['head']> = [], tail: NonNullable<Clip['tail']> = []
   for (let i = 0; i <= n; i++) {
-    const t = Math.round(dur * i / n), e = env(t), ph = t / T * Math.PI * 2
-    back.push([t, 0, 0, 0, 1 + .007 * Math.sin(ph * 2) * e, 1 + .005 * Math.sin(ph * 2) * e])
-    head.push([t, 0, .45 * Math.sin(ph * 2) * e, .4 * Math.sin(ph) * e, 0])
-    tail.push([t, 5.5 * Math.sin(ph + .6) * e])
+    const t = Math.round(dur * i / n), ph = strollPhase(t / dur, plan) * Math.PI * 2
+    back.push([t, 0, 0, 0, 1 + .004 * Math.sin(ph * 2), 1 + .004 * Math.cos(ph * 2)])
+    head.push([t, 0, .35 * Math.sin(ph * 2), .3 * Math.sin(ph), 0])
+    tail.push([t, (1 - c) * -18 + tailAmp * Math.sin(ph + .6)])
   }
-  const t1 = Math.min(420, Math.round(dur * .26)), t2 = Math.max(t1 + 1, dur - Math.min(380, Math.round(dur * .2)))
+  const t1 = Math.min(360, Math.round(dur * .16)), t2 = Math.max(t1 + 1, dur - Math.min(320, Math.round(dur * .15)))
   return {
     ms: dur,
     pose: [[0, 'walk'], [dur, 'walk']],
-    turn: [[0, startTurn], [t1, 54], [t2, 54], [dur, endTurn]],
-    lead: [[0, -4], [t1, -14], [t2, -14], [dur, -4]],
+    turn: [[0, startTurn * (.7 + .3 * c)], [t1, tMid], [t2, tMid], [dur, endTurn * (.7 + .3 * c)]],
+    lead: [[0, -4], [t1, -10 * c], [t2, -10 * c], [dur, -4]],
     face: [[0, 'open'], [dur, 'open']],
-    paw: leg(.25, 8.4, 5.8), otherPaw: leg(.75, 8.4, 5.8), foot: leg(0, 7.4, 5.4), otherFoot: leg(.5, 7.4, 5.4),
+    paw: sampleLeg('LF'), otherPaw: sampleLeg('RF'), foot: sampleLeg('LH'), otherFoot: sampleLeg('RH'),
     back, head, tail,
-    ear: [[0, 12], [t1, 16], [t2, 16], [dur, 12]],
+    ear: [[0, 12], [t1, 15], [t2, 15], [dur, 12]],
   }
 }
+
 
 /** Standing calmly on four legs, turning a little toward the mouse to sniff and look curiously. */
 export function strollPause(ms = 1600): Clip {
